@@ -13,7 +13,7 @@
  * Text Domain:       hadir-chat
  * Domain Path:       /languages
  * WC requires at least: 8.0
- * WC tested up to:   9.5
+ * WC tested up to:   11.4
  * Update URI:        https://ota.hadir.chat/wordpress/hadir-chat
  *
  * @package HadirChat

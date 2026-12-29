@@ -2,7 +2,7 @@
 Contributors: hadirchat
 Tags: live chat, whatsapp, woocommerce, otp, arabic
 Requires at least: 6.0
-Tested up to: 6.7
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.5
 License: GPLv2 or later
@@ -101,7 +101,7 @@ Hadir is told the site is gone (which also disconnects its WooCommerce store in 
 == Changelog ==
 
 = 1.0.5 =
-* The plugin is now called «Hadir Chat» (shorter name, same plugin and settings). «حاضر AI» is written as on the rest of Hadir. Shorter readme summary. Tested with WordPress TESTEDWP and WooCommerce TESTEDWC. Escaping and sanitizing fixes from the WordPress.org Plugin Check.
+* The plugin is now called «Hadir Chat» (shorter name, same plugin and settings). «حاضر AI» is written as on the rest of Hadir. Shorter readme summary. Tested with WordPress 7.2 and WooCommerce 11.4.1. Escaping and sanitizing fixes from the WordPress.org Plugin Check.
 
 = 1.0.4 =
 * Abandoned cart now works on WooCommerce's block checkout (Cart & Checkout blocks) too: once the shopper ticks the consent box and types a phone or an email, the cart is reported to Hadir as on the classic checkout. Nothing is sent without the tick, and nothing runs when abandoned cart is not on your Hadir plan. Carts with an email and no phone are reported on both checkouts.
@@ -130,7 +130,7 @@ Hadir is told the site is gone (which also disconnects its WooCommerce store in 
 == Upgrade Notice ==
 
 = 1.0.5 =
-Shorter plugin name, tested with WordPress TESTEDWP.
+Shorter plugin name, tested with WordPress 7.2.
 
 = 1.0.4 =
 Abandoned cart on the WooCommerce block checkout.
