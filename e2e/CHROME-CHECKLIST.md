@@ -126,8 +126,8 @@ Turn each on in Hadir → WordPress → «رموز واتساب» as you reach i
    (store_notifications_woocommerce on the staging/installation), place a COD order.
    - **Expected:** the customer gets the COD question on WhatsApp; «تأكيد» moves the order to
      processing in WooCommerce; «طلب جديد» / status-change messages follow the rules.
-8. **Abandoned cart:** «السلة المتروكة» on; at checkout tick the consent box, type TEST PHONE,
-   leave.
+8. **Abandoned cart:** «السلة المتروكة» on; at checkout check the line under the phone field
+   («قد نذكّرك بسلتك على واتساب», no box), type TEST PHONE, leave.
    - **Check in Hadir:** the cart beside the contact's orders; the reminder after the delay
      (only if the abandoned-cart notification/journey is on); placing the order cancels it.
 9. **Back in stock:** «أعلمني عند التوفر» on (and `hadir_back_in_stock`); on a sold-out product

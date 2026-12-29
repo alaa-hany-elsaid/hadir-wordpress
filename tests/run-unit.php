@@ -209,8 +209,8 @@ hadir_chat_check( $fallback === Hadir_Chat_Config::upgrade_text( array( 'en' => 
 hadir_chat_check( $fallback === Hadir_Chat_Config::upgrade_text( array( 'en' => array( 'x' ) ), 'en_US', $fallback ), 'a non-string label: the bundled wording' );
 hadir_chat_check( 'a b' === Hadir_Chat_Config::upgrade_text( array( 'en' => "a\nb" ), 'en_US', $fallback ), 'the label stays on one line' );
 
-// Abandoned cart (1.0.4): the classic and the block checkout report through
-// the same rule. Nothing without the consent; a phone or an email is enough.
+// Abandoned cart: the classic and the block checkout report through the same
+// rule. No consent box (owner, 2026-12-29); a phone or an email is enough.
 $full = array(
 	'phone'      => ' +966501234567 ',
 	'email'      => 'shopper@example.invalid',
@@ -218,11 +218,10 @@ $full = array(
 	'last_name'  => 'Ali',
 	'country'    => 'SA',
 );
-hadir_chat_check( null === Hadir_Chat_WooCommerce::cart_contact( false, $full ), 'no consent: nothing is reported' );
-hadir_chat_check( null === Hadir_Chat_WooCommerce::cart_contact( true, array() ), 'consent but no phone and no email: nothing' );
-hadir_chat_check( null === Hadir_Chat_WooCommerce::cart_contact( true, array( 'phone' => '  ', 'email' => '' ) ), 'blank phone and email: nothing' );
-hadir_chat_check( null === Hadir_Chat_WooCommerce::cart_contact( true, 'garbage' ), 'fields that are not an array: nothing' );
-$contact = Hadir_Chat_WooCommerce::cart_contact( true, $full );
+hadir_chat_check( null === Hadir_Chat_WooCommerce::cart_contact( array() ), 'no phone and no email: nothing' );
+hadir_chat_check( null === Hadir_Chat_WooCommerce::cart_contact( array( 'phone' => '  ', 'email' => '' ) ), 'blank phone and email: nothing' );
+hadir_chat_check( null === Hadir_Chat_WooCommerce::cart_contact( 'garbage' ), 'fields that are not an array: nothing' );
+$contact = Hadir_Chat_WooCommerce::cart_contact( $full );
 hadir_chat_check(
 	array(
 		'phone'   => '+966501234567',
@@ -232,16 +231,16 @@ hadir_chat_check(
 	) === $contact,
 	'phone, email, name and country, trimmed'
 );
-$contact = Hadir_Chat_WooCommerce::cart_contact( true, array( 'email' => 'shopper@example.invalid' ) );
+$contact = Hadir_Chat_WooCommerce::cart_contact( array( 'email' => 'shopper@example.invalid' ) );
 hadir_chat_check( is_array( $contact ) && '' === $contact['phone'] && 'shopper@example.invalid' === $contact['email'], 'an email-only cart is reported' );
 hadir_chat_check( is_array( $contact ) && '' === $contact['name'] && '' === $contact['country'], 'missing name and country stay empty (the server fills the store country)' );
-$contact = Hadir_Chat_WooCommerce::cart_contact( true, array( 'phone' => '0501234567' ) );
+$contact = Hadir_Chat_WooCommerce::cart_contact( array( 'phone' => '0501234567' ) );
 hadir_chat_check( is_array( $contact ) && '0501234567' === $contact['phone'] && '' === $contact['email'], 'a phone-only cart is reported' );
-$contact = Hadir_Chat_WooCommerce::cart_contact( true, array( 'phone' => array( 'x' ), 'email' => 'a@example.invalid' ) );
+$contact = Hadir_Chat_WooCommerce::cart_contact( array( 'phone' => array( 'x' ), 'email' => 'a@example.invalid' ) );
 hadir_chat_check( is_array( $contact ) && '' === $contact['phone'], 'a non-string field is ignored' );
 hadir_chat_check( 'hadir-chat-checkout-blocks' === Hadir_Chat_WooCommerce::checkout_script( true ), 'the block checkout gets the block script' );
 hadir_chat_check( 'hadir-chat-checkout' === Hadir_Chat_WooCommerce::checkout_script( false ), 'the classic checkout keeps the classic script' );
-hadir_chat_check( 'hadir-chat/cart-consent' === Hadir_Chat_WooCommerce::BLOCK_FIELD, 'the block consent field id is unchanged (sites already store it on orders)' );
+hadir_chat_check( ! defined( 'Hadir_Chat_WooCommerce::BLOCK_FIELD' ) && ! method_exists( 'Hadir_Chat_WooCommerce', 'consent_box' ), 'no cart consent box on either checkout' );
 // A locked abandoned cart (Free plan) runs nowhere: the switch path maps to the lock.
 hadir_chat_check( array( 'abandoned_cart' ) === Hadir_Chat_Config::locked_in( array( 'locked' => array( 'abandoned_cart' ) ) ) && 'abandoned_cart' === Hadir_Chat_Config::lock_key( array( 'woocommerce', 'abandoned_cart' ) ), 'a locked abandoned cart turns its switch off' );
 

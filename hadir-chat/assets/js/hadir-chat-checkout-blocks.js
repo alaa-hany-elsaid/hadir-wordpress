@@ -2,12 +2,12 @@
  * Hadir Chat: abandoned cart on the block checkout (Cart & Checkout blocks).
  *
  * The block checkout keeps what the shopper types in WooCommerce's own data
- * stores (wc/store/cart for the address, email and phone; wc/store/checkout
- * for the additional fields, where our consent box lives). Nothing is sent
- * until the consent box is ticked. After that, once a phone or an email is
+ * store wc/store/cart (address, email and phone). Once a phone or an email is
  * there, the cart is reported (at most every few seconds, and only when
  * something changed) through this site's own admin-ajax, exactly like the
- * classic checkout; the site, not the browser, talks to Hadir.
+ * classic checkout; the site, not the browser, talks to Hadir. No consent box
+ * (owner, 2026-12-29): one line under the phone field says reminders may come
+ * on WhatsApp.
  */
 ( function () {
 	'use strict';
@@ -33,13 +33,25 @@
 		}
 	}
 
-	function consented() {
-		var checkout = store( 'wc/store/checkout' );
-		if ( ! checkout || typeof checkout.getAdditionalFields !== 'function' ) {
-			return false;
+	// The notice line under the phone field. The block checkout renders the
+	// phone field late and again on every step, so it is added whenever the
+	// field is there without it.
+	function notice() {
+		if ( ! config.notice ) {
+			return;
 		}
-		var fields = checkout.getAdditionalFields() || {};
-		return fields[ config.blockField ] === true;
+		[ 'billing-phone', 'shipping-phone' ].forEach( function ( id ) {
+			var input = document.getElementById( id );
+			var holder = input && input.closest( '.wc-block-components-text-input' );
+			if ( ! holder || holder.parentNode.querySelector( '.hadir-chat-cart-notice[data-for="' + id + '"]' ) ) {
+				return;
+			}
+			var line = document.createElement( 'p' );
+			line.className = 'hadir-chat-cart-notice wc-block-components-checkout-step__description';
+			line.setAttribute( 'data-for', id );
+			line.textContent = config.notice;
+			holder.insertAdjacentElement( 'afterend', line );
+		} );
 	}
 
 	function contact() {
@@ -62,9 +74,6 @@
 	}
 
 	function send() {
-		if ( ! consented() ) {
-			return;
-		}
 		var data = contact();
 		if ( ! data || ( ! data.phone && ! data.email ) ) {
 			return;
@@ -78,7 +87,6 @@
 		var body = new URLSearchParams();
 		body.append( 'action', 'hadir_chat_cart' );
 		body.append( 'nonce', config.nonce );
-		body.append( 'consent', '1' );
 		Object.keys( data ).forEach( function ( key ) {
 			body.append( key, data[ key ] );
 		} );
@@ -92,11 +100,12 @@
 	}
 
 	// The stores change on every keystroke and render: only a change in the
-	// consent or the contact restarts the wait.
+	// contact restarts the wait.
 	var seen = '';
 	wpData.subscribe( function () {
+		notice();
 		var data = contact();
-		var now = JSON.stringify( [ consented(), data ] );
+		var now = JSON.stringify( data );
 		if ( now === seen ) {
 			return;
 		}
