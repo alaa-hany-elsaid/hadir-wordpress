@@ -1,0 +1,54 @@
+/* Hadir Chat: the launcher, the WhatsApp code form and the «Notify me» form.
+   Logical properties only, so right-to-left sites mirror correctly. */
+.hadir-chat-launcher {
+	cursor: pointer;
+}
+.hadir-chat-otp {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-block: 12px;
+	max-width: 420px;
+}
+.hadir-chat-otp__step {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.hadir-chat-otp__step[hidden],
+.hadir-chat-otp__signin[hidden],
+.hadir-chat-otp-checkout[hidden] {
+	display: none;
+}
+.hadir-chat-otp__result {
+	margin: 0;
+	font-size: 0.9em;
+}
+.hadir-chat-otp-link {
+	margin-block-start: 12px;
+	text-align: center;
+}
+.hadir-chat-stock {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-block: 16px;
+	padding: 12px;
+	border: 1px solid rgba(0, 0, 0, 0.12);
+	border-radius: 8px;
+	max-width: 420px;
+}
+.hadir-chat-stock__title {
+	margin: 0;
+	font-weight: 600;
+}
+.hadir-chat-stock__consent {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	font-size: 0.9em;
+}
+.hadir-chat-stock__result {
+	margin: 0;
+	font-size: 0.9em;
+}

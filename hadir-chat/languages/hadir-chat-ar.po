@@ -1,0 +1,466 @@
+# Copyright (C) 2026 Hadir
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Hadir Chat 1.0.0\n"
+"Report-Msgid-Bugs-To: https://hadir.chat\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: hadir-chat\n"
+"Language: ar\n"
+"PO-Revision-Date: 2026-12-17 00:00+0000\n"
+"Last-Translator: Hadir\n"
+"Language-Team: Arabic\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+#. Plugin header
+msgid "Hadir Chat – Live Chat, AI, WhatsApp Login & WooCommerce"
+msgstr "حاضر شات – Live Chat, AI, WhatsApp Login & WooCommerce"
+
+#. Plugin header
+msgid "Connects your site to the Hadir service: Hadir's chat window with links to your WhatsApp, Messenger, Telegram and Instagram, forms into conversations, Hadir AI that learns from your pages, WhatsApp login codes, and with WooCommerce your orders and carts in Hadir's conversations. Every option is chosen in your Hadir dashboard."
+msgstr "يربط موقعك بخدمة حاضر: نافذة محادثة حاضر مع روابط واتساب وماسنجر وتيليجرام وإنستغرام، والنماذج إلى محادثات، و«حاضر AI» الذي يتعلم من صفحاتك، ورموز الدخول عبر واتساب، ومع WooCommerce تظهر طلباتك وسلال عملائك في محادثات حاضر. تختار كل الخيارات من لوحة تحكم حاضر."
+
+#: includes/class-hadir-chat-admin.php:51 includes/class-hadir-chat-admin.php:52 includes/class-hadir-chat-admin.php:273
+msgid "Hadir Chat"
+msgstr "حاضر شات"
+
+#: includes/class-hadir-chat-admin.php:68
+msgid "Settings"
+msgstr "الإعدادات"
+
+#: includes/class-hadir-chat-admin.php:209
+msgid "You are not allowed to do this."
+msgstr "لا تملك صلاحية تنفيذ هذا الإجراء."
+
+#: includes/class-hadir-chat-admin.php:233
+msgid "Your site is connected to Hadir. Choose what it shows in your Hadir dashboard."
+msgstr "رُبط موقعك بحاضر. اختر ما يعرضه من لوحة تحكم حاضر."
+
+#: includes/class-hadir-chat-admin.php:234
+msgid "Your site was disconnected from Hadir."
+msgstr "فُصل موقعك عن حاضر."
+
+#: includes/class-hadir-chat-admin.php:235
+msgid "The connection was not approved in Hadir."
+msgstr "لم تتم الموافقة على الربط في حاضر."
+
+#: includes/class-hadir-chat-admin.php:236
+msgid "The connection expired. Press «Connect to Hadir» again."
+msgstr "انتهت مهلة الربط. اضغط «ربط مع حاضر» مرة أخرى."
+
+#: includes/class-hadir-chat-admin.php:237
+msgid "This connect code is not valid or has expired. Press «Connect to Hadir» again."
+msgstr "رمز الربط غير صالح أو انتهت صلاحيته. اضغط «ربط مع حاضر» مرة أخرى."
+
+#: includes/class-hadir-chat-admin.php:238
+msgid "This connect code was made for another site."
+msgstr "رمز الربط هذا صادر لموقع آخر."
+
+#: includes/class-hadir-chat-admin.php:239
+msgid "Your Hadir account cannot connect this site. Ask an administrator of your Hadir account."
+msgstr "لا يمكن لحسابك في حاضر ربط هذا الموقع. اطلب ذلك من مدير حسابك في حاضر."
+
+#: includes/class-hadir-chat-admin.php:240
+msgid "Your WooCommerce store is connected to Hadir. Orders arrive in the background."
+msgstr "رُبط متجرك على WooCommerce بحاضر. تصل الطلبات في الخلفية."
+
+#: includes/class-hadir-chat-admin.php:241
+msgid "Your Hadir plan has no store left. Add a store to your plan, then try again."
+msgstr "استخدمت كل المتاجر في باقتك على حاضر. أضف متجراً إلى باقتك ثم حاول مرة أخرى."
+
+#: includes/class-hadir-chat-admin.php:242
+msgid "WooCommerce stores are not available for your Hadir account yet."
+msgstr "متاجر WooCommerce غير متاحة لحسابك في حاضر بعد."
+
+#: includes/class-hadir-chat-admin.php:243
+msgid "Hadir could not reach this site over HTTPS."
+msgstr "تعذّر على حاضر الوصول إلى هذا الموقع عبر HTTPS."
+
+#: includes/class-hadir-chat-admin.php:248 includes/class-hadir-chat-otp.php:578
+msgid "Something went wrong. Try again."
+msgstr "حدث خطأ. حاول مرة أخرى."
+
+#: includes/class-hadir-chat-admin.php:281 includes/class-hadir-chat-admin.php:284
+msgid "Connect to Hadir"
+msgstr "ربط مع حاضر"
+
+#: includes/class-hadir-chat-admin.php:282
+msgid "Connect this site to your Hadir account in one click. No password is stored on this site: Hadir gives it its own access key, which you can revoke from either side."
+msgstr "اربط هذا الموقع بحسابك في حاضر بضغطة واحدة. لا تُحفظ أي كلمة مرور على هذا الموقع: يمنحه حاضر مفتاح وصول خاصاً به يمكنك إلغاؤه من أي من الجهتين."
+
+#: includes/class-hadir-chat-admin.php:286
+msgid "Your site must use HTTPS before it can be connected to Hadir."
+msgstr "يجب أن يستخدم موقعك HTTPS قبل ربطه بحاضر."
+
+#: includes/class-hadir-chat-admin.php:291 includes/class-hadir-chat-admin.php:296
+msgid "Connect code"
+msgstr "رمز الربط"
+
+#: includes/class-hadir-chat-admin.php:292
+msgid "If the way back from Hadir was blocked, copy the value after \"hadir_code=\" from the address you landed on and paste it here within five minutes."
+msgstr "إن تعذّرت العودة من حاضر، انسخ القيمة بعد \"hadir_code=\" من العنوان الذي وصلت إليه والصقها هنا خلال خمس دقائق."
+
+#: includes/class-hadir-chat-admin.php:298
+msgid "Connect"
+msgstr "ربط"
+
+#: includes/class-hadir-chat-admin.php:303
+msgid "Connected"
+msgstr "مربوط"
+
+#: includes/class-hadir-chat-admin.php:308
+#, php-format
+msgid "Hadir account: %s"
+msgstr "حساب حاضر: %s"
+
+#: includes/class-hadir-chat-admin.php:316
+msgid "Chat window"
+msgstr "نافذة المحادثة"
+
+#: includes/class-hadir-chat-admin.php:317
+msgid "Forms to Hadir"
+msgstr "النماذج إلى حاضر"
+
+#: includes/class-hadir-chat-admin.php:318
+msgid "Hadir AI learns from the site"
+msgstr "«حاضر AI» يتعلم من الموقع"
+
+#: includes/class-hadir-chat-admin.php:319
+msgid "WhatsApp codes"
+msgstr "رموز واتساب"
+
+#: includes/class-hadir-chat-admin.php:322
+msgid "WooCommerce store"
+msgstr "متجر WooCommerce"
+
+#: includes/class-hadir-chat-admin.php:323
+msgid "Abandoned cart"
+msgstr "السلة المتروكة"
+
+#: includes/class-hadir-chat-admin.php:324 includes/class-hadir-chat-woocommerce.php:181 includes/class-hadir-chat-woocommerce.php:188
+msgid "Notify me when available"
+msgstr "أعلمني عند التوفر"
+
+#: includes/class-hadir-chat-admin.php:330
+msgid "On"
+msgstr "مفعّل"
+
+#: includes/class-hadir-chat-admin.php:330
+msgid "Off"
+msgstr "متوقف"
+
+#: includes/class-hadir-chat-admin.php
+msgid "Available from the Start plan"
+msgstr "متاح من باقة انطلاقة"
+
+#: includes/class-hadir-chat-admin.php:334
+msgid "Every option is chosen in your Hadir dashboard, on the WordPress page. Changes reach this site within a minute."
+msgstr "تختار كل الخيارات من لوحة تحكم حاضر في صفحة WordPress. تصل التغييرات إلى هذا الموقع خلال دقيقة."
+
+#: includes/class-hadir-chat-admin.php:336
+msgid "Open settings in Hadir"
+msgstr "فتح الإعدادات في حاضر"
+
+#: includes/class-hadir-chat-admin.php:342
+msgid "Connect your WooCommerce store"
+msgstr "اربط متجرك على WooCommerce"
+
+#: includes/class-hadir-chat-admin.php:343
+msgid "Your team sees each customer's orders in Hadir's conversations and can act on them. WooCommerce asks you to approve Hadir on the next page. Connecting uses one store of your Hadir plan."
+msgstr "يرى فريقك طلبات كل عميل في محادثات حاضر ويتصرف فيها. يطلب منك WooCommerce الموافقة على حاضر في الصفحة التالية. الربط يستخدم متجراً من متاجر باقتك في حاضر."
+
+#: includes/class-hadir-chat-admin.php:347
+msgid "Connect WooCommerce store"
+msgstr "ربط متجر WooCommerce"
+
+#: includes/class-hadir-chat-admin.php:353 includes/class-hadir-chat-admin.php:358
+msgid "Disconnect"
+msgstr "فصل"
+
+#: includes/class-hadir-chat-admin.php:354
+msgid "The chat window disappears from this site at once and WhatsApp codes stop. Your conversations stay in Hadir."
+msgstr "تختفي نافذة المحادثة من هذا الموقع فوراً وتتوقف رموز واتساب. تبقى محادثاتك في حاضر."
+
+#: includes/class-hadir-chat-elementor-widget.php:30 includes/class-hadir-chat-elementor-widget.php:57
+msgid "Hadir Chat launcher"
+msgstr "زر حاضر شات"
+
+#: includes/class-hadir-chat-elementor-widget.php:61
+msgid "Button text"
+msgstr "نص الزر"
+
+#: includes/class-hadir-chat-forms.php:85
+msgid "All Elementor forms"
+msgstr "كل نماذج Elementor"
+
+#: includes/class-hadir-chat-launcher.php:40
+msgid "Chat with us"
+msgstr "تحدث معنا"
+
+#: includes/class-hadir-chat-otp.php:282
+msgid "Too many attempts. Wait a minute and try again."
+msgstr "محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى."
+
+#: includes/class-hadir-chat-otp.php:314
+msgid "Enter your WhatsApp number with its country code if it is not local."
+msgstr "اكتب رقمك على واتساب، مع رمز الدولة إن لم يكن محلياً."
+
+#: includes/class-hadir-chat-otp.php:354
+msgid "A code was just sent. Wait a moment before asking for another."
+msgstr "أُرسل رمز للتو. انتظر قليلاً قبل طلب رمز آخر."
+
+#: includes/class-hadir-chat-otp.php:354
+msgid "The code could not be sent. Check the number and try again."
+msgstr "تعذّر إرسال الرمز. تحقق من الرقم وحاول مرة أخرى."
+
+#: includes/class-hadir-chat-otp.php:447 includes/class-hadir-chat-otp.php:452
+msgid "Your number is verified."
+msgstr "تم التحقق من رقمك."
+
+#: includes/class-hadir-chat-otp.php:513
+msgid "This number cannot be used for your account."
+msgstr "لا يمكن استخدام هذا الرقم لحسابك."
+
+#: includes/class-hadir-chat-otp.php:518
+msgid "Your WhatsApp number is saved."
+msgstr "حُفظ رقمك على واتساب."
+
+#: includes/class-hadir-chat-otp.php:530
+msgid "If this number can be used here, a code is on its way on WhatsApp."
+msgstr "إن كان هذا الرقم مسموحاً هنا، فالرمز في طريقه إليك على واتساب."
+
+#: includes/class-hadir-chat-otp.php:539
+msgid "The code is not right or has expired. Ask for a new one."
+msgstr "الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزاً جديداً."
+
+#: includes/class-hadir-chat-otp.php:551
+msgid "WhatsApp codes are not available right now. Reset your password by email instead."
+msgstr "رموز واتساب غير متاحة الآن. استعد كلمة المرور عبر البريد الإلكتروني."
+
+#: includes/class-hadir-chat-otp.php:554
+msgid "WhatsApp codes are not available right now. You can continue without one."
+msgstr "رموز واتساب غير متاحة الآن. يمكنك المتابعة بدونها."
+
+#: includes/class-hadir-chat-otp.php:556
+msgid "WhatsApp codes are not available right now. Log in with your password."
+msgstr "رموز واتساب غير متاحة الآن. سجّل الدخول بكلمة المرور."
+
+#: includes/class-hadir-chat-otp.php:577
+msgid "Sending…"
+msgstr "جارٍ الإرسال…"
+
+#: includes/class-hadir-chat-otp.php:590 includes/class-hadir-chat-otp.php:785 includes/class-hadir-chat-otp.php:887 includes/class-hadir-chat-woocommerce.php:182 includes/class-hadir-chat-woocommerce.php:183
+msgid "Your WhatsApp number"
+msgstr "رقمك على واتساب"
+
+#: includes/class-hadir-chat-otp.php:593
+msgid "Send the code on WhatsApp"
+msgstr "أرسل الرمز على واتساب"
+
+#: includes/class-hadir-chat-otp.php:595
+msgid "The code from WhatsApp"
+msgstr "الرمز من واتساب"
+
+#: includes/class-hadir-chat-otp.php:597
+msgid "Confirm"
+msgstr "تأكيد"
+
+#: includes/class-hadir-chat-otp.php:600
+msgid "Sign in to your account"
+msgstr "سجّل الدخول إلى حسابك"
+
+#: includes/class-hadir-chat-otp.php:654 includes/class-hadir-chat-otp.php:695
+msgid "Log in with WhatsApp"
+msgstr "تسجيل الدخول عبر واتساب"
+
+#: includes/class-hadir-chat-otp.php:665 includes/class-hadir-chat-otp.php:708
+msgid "Reset your password with a WhatsApp code"
+msgstr "استعد كلمة المرور برمز واتساب"
+
+#: includes/class-hadir-chat-otp.php:680
+msgid "Log in with your password"
+msgstr "تسجيل الدخول بكلمة المرور"
+
+#: includes/class-hadir-chat-otp.php:722
+msgid "Confirm it is you"
+msgstr "أكّد أنه أنت"
+
+#: includes/class-hadir-chat-otp.php:806
+msgid "This number cannot be used for a new account."
+msgstr "لا يمكن استخدام هذا الرقم لحساب جديد."
+
+#: includes/class-hadir-chat-otp.php:815
+msgid "Verify your WhatsApp number with the code to create your account."
+msgstr "تحقق من رقمك على واتساب بالرمز لإنشاء حسابك."
+
+#: includes/class-hadir-chat-otp.php:888
+msgid "Not set yet."
+msgstr "لم يُضف بعد."
+
+#: includes/class-hadir-chat-otp.php:901
+msgid "Or log in with WhatsApp"
+msgstr "أو سجّل الدخول عبر واتساب"
+
+#: includes/class-hadir-chat-otp.php:919
+msgid "Verify your phone"
+msgstr "تحقق من رقم جوالك"
+
+#: includes/class-hadir-chat-otp.php:920
+msgid "This payment method needs your phone verified with a WhatsApp code."
+msgstr "طريقة الدفع هذه تحتاج التحقق من رقم جوالك برمز واتساب."
+
+#: includes/class-hadir-chat-otp.php:947
+msgid "Verify your phone with the WhatsApp code to use this payment method."
+msgstr "تحقق من رقم جوالك برمز واتساب لاستخدام طريقة الدفع هذه."
+
+#: includes/class-hadir-chat-woocommerce.php:103
+msgid "If I do not complete my order, the store may remind me about my cart on WhatsApp or by email."
+msgstr "إن لم أكمل طلبي، يمكن للمتجر تذكيري بسلتي عبر واتساب أو البريد الإلكتروني."
+
+#: includes/class-hadir-chat-woocommerce.php:162
+msgid "Thank you. We will tell you when it is back."
+msgstr "شكراً لك. سنعلمك عند توفره."
+
+#: includes/class-hadir-chat-woocommerce.php:163
+msgid "That did not work. Check your number and try again."
+msgstr "لم ينجح ذلك. تحقق من رقمك وحاول مرة أخرى."
+
+#: includes/class-hadir-chat-woocommerce.php:186
+msgid "I agree to receive one message from the store when this product is back."
+msgstr "أوافق على استلام رسالة واحدة من المتجر عند توفر هذا المنتج."
+
+#: includes/class-hadir-chat-updater.php
+msgid "The Hadir Chat update did not match its published checksum, so it was not installed."
+msgstr "لم يطابق تحديث حاضر شات بصمة التحقق المنشورة، لذلك لم يُثبَّت."
+
+#: includes/class-hadir-chat-admin.php
+msgid "Your verification template was sent to Meta for review."
+msgstr "أُرسل قالب التحقق إلى ميتا للمراجعة."
+
+#: includes/class-hadir-chat-admin.php
+msgid "The verification template was already requested for this Hadir account. It can be requested only once."
+msgstr "طُلب قالب التحقق لهذا الحساب في حاضر من قبل. يمكن طلبه مرة واحدة فقط."
+
+#: includes/class-hadir-chat-admin.php
+msgid "Your Hadir account already has a verification template."
+msgstr "لدى حسابك في حاضر قالب تحقق بالفعل."
+
+#: includes/class-hadir-chat-admin.php
+msgid "Connect your WhatsApp number in Hadir first. Nothing was requested."
+msgstr "اربط رقم واتساب الخاص بك في حاضر أولاً. لم يُرسل أي طلب."
+
+#: includes/class-hadir-chat-admin.php
+msgid "Hadir has paused creating WhatsApp templates for now. Nothing was requested; you can try again later."
+msgstr "أوقفنا إنشاء قوالب واتساب مؤقتاً. لم يُرسل أي طلب، ويمكنك المحاولة لاحقاً."
+
+#: includes/class-hadir-chat-admin.php
+msgid "Your WhatsApp number cannot take a new template yet. Nothing was requested; try again in a few days."
+msgstr "لا يقبل رقم واتساب الخاص بك قالباً جديداً حالياً. لم يُرسل أي طلب، فضلاً حاول بعد بضعة أيام."
+
+#: includes/class-hadir-chat-admin.php
+msgid "The verification template cannot be requested right now. Nothing was requested."
+msgstr "تعذّر طلب قالب التحقق حالياً. لم يُرسل أي طلب."
+
+#: includes/class-hadir-chat-admin.php
+msgid "Hadir could not be reached. Try again."
+msgstr "تعذّر الاتصال بحاضر. حاول مرة أخرى."
+
+#: includes/class-hadir-chat-admin.php
+msgid "Not requested yet"
+msgstr "لم يُطلب بعد"
+
+#: includes/class-hadir-chat-admin.php
+msgid "No WhatsApp number connected"
+msgstr "لا يوجد رقم واتساب مربوط"
+
+#: includes/class-hadir-chat-admin.php
+msgid "Under review by Meta"
+msgstr "قيد المراجعة من Meta"
+
+#: includes/class-hadir-chat-admin.php
+msgid "Approved"
+msgstr "معتمد"
+
+#: includes/class-hadir-chat-admin.php
+msgid "Rejected by Meta"
+msgstr "رفضته ميتا"
+
+#: includes/class-hadir-chat-admin.php
+msgid "Not completed"
+msgstr "لم يكتمل"
+
+#: includes/class-hadir-chat-admin.php
+msgid "Unknown"
+msgstr "غير معروف"
+
+#: includes/class-hadir-chat-admin.php
+msgid "WhatsApp verification template"
+msgstr "قالب التحقق عبر واتساب"
+
+#: includes/class-hadir-chat-admin.php
+msgid "WhatsApp login codes are sent from your own WhatsApp number with a verification template that Meta must approve first."
+msgstr "تُرسل رموز الدخول عبر واتساب من رقم واتساب الخاص بك باستخدام قالب تحقق يجب أن توافق عليه ميتا أولاً."
+
+#: includes/class-hadir-chat-admin.php
+msgid "The template's state could not be read from Hadir right now."
+msgstr "تعذّرت قراءة حالة القالب من حاضر حالياً."
+
+#: includes/class-hadir-chat-admin.php
+msgid "Status"
+msgstr "الحالة"
+
+#: includes/class-hadir-chat-admin.php
+msgid "Arabic"
+msgstr "العربية"
+
+#: includes/class-hadir-chat-admin.php
+msgid "English"
+msgstr "الإنجليزية"
+
+#: includes/class-hadir-chat-admin.php
+#. translators: %s: Meta's reason, as Meta wrote it.
+#, php-format
+msgid "Reason: %s"
+msgstr "السبب: %s"
+
+#: includes/class-hadir-chat-admin.php
+msgid "The template is requested only once per Hadir account and is not sent again. Contact Hadir support if you need help."
+msgstr "يُطلب القالب مرة واحدة فقط لكل حساب في حاضر ولا يُرسل مرة أخرى. تواصل مع دعم حاضر إذا احتجت إلى مساعدة."
+
+#: includes/class-hadir-chat-admin.php
+msgid "Meta usually reviews it within minutes, sometimes up to 24 hours. This page shows the result."
+msgstr "تراجعه ميتا عادةً خلال دقائق، وقد تستغرق المراجعة حتى 24 ساعة. تظهر النتيجة في هذه الصفحة."
+
+#: includes/class-hadir-chat-admin.php
+msgid "WhatsApp login codes can be sent once you switch them on in your Hadir dashboard."
+msgstr "يمكن إرسال رموز الدخول عبر واتساب بعد تفعيلها من لوحة تحكم حاضر."
+
+#: includes/class-hadir-chat-admin.php
+msgid "Connect your WhatsApp number in your Hadir dashboard to send login codes from it."
+msgstr "اربط رقم واتساب الخاص بك من لوحة تحكم حاضر لإرسال رموز الدخول منه."
+
+#: includes/class-hadir-chat-admin.php
+msgid "This template was created from your Hadir dashboard."
+msgstr "أُنشئ هذا القالب من لوحة تحكم حاضر."
+
+#: includes/class-hadir-chat-admin.php
+msgid "Hadir has paused creating WhatsApp templates for now. Try again later."
+msgstr "أوقفنا إنشاء قوالب واتساب مؤقتاً. حاول لاحقاً."
+
+#: includes/class-hadir-chat-admin.php
+msgid "You can request it only once. If Meta rejects it, it is not sent again."
+msgstr "يمكنك طلبه مرة واحدة فقط. إذا رفضته ميتا فلن يُرسل مرة أخرى."
+
+#: includes/class-hadir-chat-admin.php
+msgid "Request the verification template now? This can be done only once."
+msgstr "هل تريد طلب قالب التحقق الآن؟ يمكن ذلك مرة واحدة فقط."
+
+#: includes/class-hadir-chat-admin.php
+msgid "Create verification template"
+msgstr "إنشاء قالب التحقق"
+
+#: includes/class-hadir-chat-admin.php
+msgid "Normal WordPress login keeps working whatever the template's state."
+msgstr "يبقى تسجيل الدخول المعتاد في WordPress متاحاً أياً كانت حالة القالب."

@@ -1,0 +1,7 @@
+/vendor/
+/dist/*.zip
+/e2e/.env
+/build/
+.DS_Store
+.last-order
+.cookies

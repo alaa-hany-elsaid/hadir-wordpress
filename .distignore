@@ -1,0 +1,13 @@
+# Only hadir-chat/ is packed (bin/build-zip.sh); this file documents that the
+# repository's tooling, tests and e2e never ship.
+/.git
+/.github
+/bin
+/dist
+/e2e
+/tests
+/vendor
+composer.json
+composer.lock
+phpcs.xml.dist
+phpunit.xml.dist
