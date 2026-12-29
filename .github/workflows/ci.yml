@@ -37,7 +37,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get install -y gettext zip
       - run: bin/build-zip.sh
+      - run: bin/build-zip.sh --wporg
       - uses: actions/upload-artifact@v4
         with:
           name: hadir-chat
-          path: dist/hadir-chat.zip
+          path: |
+            dist/hadir-chat.zip
+            dist/hadir-chat-wporg.zip

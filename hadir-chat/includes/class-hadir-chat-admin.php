@@ -360,7 +360,7 @@ final class Hadir_Chat_Admin {
 						$rows = array(
 							array( __( 'Chat window', 'hadir-chat' ), ! empty( $config['widget']['enabled'] ), null ),
 							array( __( 'Forms to Hadir', 'hadir-chat' ), ! empty( $config['forms'] ), null ),
-							array( __( 'Hadir AI learns from the site', 'hadir-chat' ), ! empty( $config['knowledge']['enabled'] ), 'ai_knowledge' ),
+							array( __( '«حاضر AI» learns from the site', 'hadir-chat' ), ! empty( $config['knowledge']['enabled'] ), 'ai_knowledge' ),
 							array( __( 'WhatsApp codes', 'hadir-chat' ), ! empty( $config['otp']['enabled'] ), 'otp' ),
 						);
 						if ( Hadir_Chat_WooCommerce::active() ) {

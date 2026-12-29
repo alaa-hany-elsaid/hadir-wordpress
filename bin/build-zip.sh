@@ -7,8 +7,9 @@
 #                              updates itself from ota.hadir.chat
 #                              (includes/class-hadir-chat-updater.php).
 #   bin/build-zip.sh --wporg   dist/hadir-chat-wporg.zip, the WordPress.org
-#                              build: no updater file and no `Update URI:`
-#                              header, so WordPress.org serves its updates.
+#                              build: no updater, no `Update URI:` header and
+#                              no mention of ota.hadir.chat, so WordPress.org
+#                              serves its updates.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
@@ -38,14 +39,27 @@ if [ "$mode" = ota ]; then
   exit 0
 fi
 
-# WordPress.org: a staged copy without the updater and its header line.
+# WordPress.org: a staged copy without anything about updates from another
+# server (WordPress.org forbids them): no updater file, no `Update URI:`
+# header, no updater block in hadir-chat.php, no "Updates" section and no
+# ota.hadir.chat line in readme.txt, no updater references in the translations.
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 rsync -a --exclude '.DS_Store' hadir-chat/ "$stage/hadir-chat/"
-rm -f "$stage/hadir-chat/includes/class-hadir-chat-updater.php"
-grep -v '^ \* Update URI:' hadir-chat/hadir-chat.php > "$stage/hadir-chat/hadir-chat.php"
-if grep -q 'Update URI' "$stage/hadir-chat/hadir-chat.php"; then
-  echo "Update URI still in the WordPress.org build" >&2
+s="$stage/hadir-chat"
+rm -f "$s/includes/class-hadir-chat-updater.php"
+grep -v '^ \* Update URI:' hadir-chat/hadir-chat.php \
+  | awk '/^\/\/ hadir-download-build-start/ {skip=1; next} skip && /^\/\/ hadir-download-build-end/ {skip=0; eat=1; next} skip {next} eat && /^$/ {eat=0; next} {eat=0; print}' > "$s/hadir-chat.php"
+awk '/^= Updates =$/ {skip=1; next} skip && /^=/ {skip=0} !skip' hadir-chat/readme.txt \
+  | grep -v 'ota\.hadir\.chat' | cat -s > "$s/readme.txt"
+for f in "$s"/languages/*.po "$s"/languages/*.pot; do
+  sed -i.bak '/^#: includes\/class-hadir-chat-updater\.php$/d' "$f" && rm -f "$f.bak"
+done
+if command -v msgfmt >/dev/null 2>&1; then
+  msgfmt -c -o "$s/languages/hadir-chat-ar.mo" "$s/languages/hadir-chat-ar.po"
+fi
+if grep -rIlE 'Update URI|ota\.hadir\.chat|class-hadir-chat-updater|Hadir_Chat_Updater|hadir-download-build' "$s"; then
+  echo "update-server traces still in the WordPress.org build (files above)" >&2
   exit 1
 fi
 if command -v php >/dev/null 2>&1; then

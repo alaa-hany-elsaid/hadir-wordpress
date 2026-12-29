@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       Hadir Chat – Live Chat, AI, WhatsApp Login & WooCommerce
+ * Plugin Name:       Hadir Chat
  * Plugin URI:        https://hadir.chat/integrations/wordpress
- * Description:       Connects your site to the Hadir service: Hadir's chat window with links to your WhatsApp, Messenger, Telegram and Instagram, forms into conversations, Hadir AI that learns from your pages, WhatsApp login codes, and with WooCommerce your orders and carts in Hadir's conversations. Every option is chosen in your Hadir dashboard.
- * Version:           1.0.4
+ * Description:       Connects your site to the Hadir service: Hadir's chat window with links to your WhatsApp, Messenger, Telegram and Instagram, forms into conversations, «حاضر AI» that learns from your pages, WhatsApp login codes, and with WooCommerce your orders and carts in Hadir's conversations. Every option is chosen in your Hadir dashboard.
+ * Version:           1.0.5
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Hadir
@@ -21,7 +21,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'HADIR_CHAT_VERSION', '1.0.4' );
+define( 'HADIR_CHAT_VERSION', '1.0.5' );
 define( 'HADIR_CHAT_FILE', __FILE__ );
 define( 'HADIR_CHAT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'HADIR_CHAT_URL', plugin_dir_url( __FILE__ ) );
@@ -46,12 +46,14 @@ require_once HADIR_CHAT_DIR . 'includes/class-hadir-chat-otp.php';
 require_once HADIR_CHAT_DIR . 'includes/class-hadir-chat-otp-template.php';
 require_once HADIR_CHAT_DIR . 'includes/class-hadir-chat-plugin.php';
 
+// hadir-download-build-start: the hadir.chat build only.
 // Updates from ota.hadir.chat. The WordPress.org build ships without this
 // file (bin/build-zip.sh --wporg) and updates from WordPress.org instead.
 if ( file_exists( HADIR_CHAT_DIR . 'includes/class-hadir-chat-updater.php' ) ) {
 	require_once HADIR_CHAT_DIR . 'includes/class-hadir-chat-updater.php';
 	Hadir_Chat_Updater::init();
 }
+// hadir-download-build-end.
 
 // WooCommerce's High-Performance Order Storage and its block checkout: this
 // plugin reads orders only through WooCommerce's own APIs.

@@ -20,7 +20,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Site pages for Hadir AI.
+ * Site pages for «حاضر AI».
  */
 final class Hadir_Chat_Knowledge {
 
