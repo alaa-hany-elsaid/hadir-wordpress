@@ -1,0 +1,38 @@
+/* Hadir Chat admin page. Logical properties: WordPress mirrors the admin in
+   Arabic, and this page follows. */
+.hadir-chat-admin .hadir-chat-card {
+	max-width: 720px;
+	margin-block: 16px;
+	padding-block: 8px 16px;
+	padding-inline: 20px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 8px;
+}
+.hadir-chat-admin .hadir-chat-status {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.hadir-chat-admin .hadir-chat-status li {
+	display: flex;
+	justify-content: space-between;
+	padding-block: 6px;
+	border-block-end: 1px solid #f0f0f1;
+}
+.hadir-chat-admin .hadir-chat-on {
+	color: #007017;
+	font-weight: 600;
+}
+.hadir-chat-admin .hadir-chat-off {
+	color: #646970;
+}
+.hadir-chat-admin .hadir-chat-warning {
+	color: #b32d2e;
+}
+.hadir-chat-admin form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
