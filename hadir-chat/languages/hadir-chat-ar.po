@@ -15,13 +15,10 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
 #. Plugin header
-msgid "Hadir Chat – Live Chat, AI, WhatsApp Login & WooCommerce"
-msgstr "حاضر شات – Live Chat, AI, WhatsApp Login & WooCommerce"
-
-#. Plugin header
-msgid "Connects your site to the Hadir service: Hadir's chat window with links to your WhatsApp, Messenger, Telegram and Instagram, forms into conversations, Hadir AI that learns from your pages, WhatsApp login codes, and with WooCommerce your orders and carts in Hadir's conversations. Every option is chosen in your Hadir dashboard."
+msgid "Connects your site to the Hadir service: Hadir's chat window with links to your WhatsApp, Messenger, Telegram and Instagram, forms into conversations, «حاضر AI» that learns from your pages, WhatsApp login codes, and with WooCommerce your orders and carts in Hadir's conversations. Every option is chosen in your Hadir dashboard."
 msgstr "يربط موقعك بخدمة حاضر: نافذة محادثة حاضر مع روابط واتساب وماسنجر وتيليجرام وإنستغرام، والنماذج إلى محادثات، و«حاضر AI» الذي يتعلم من صفحاتك، ورموز الدخول عبر واتساب، ومع WooCommerce تظهر طلباتك وسلال عملائك في محادثات حاضر. تختار كل الخيارات من لوحة تحكم حاضر."
 
+#. Plugin header
 #: includes/class-hadir-chat-admin.php:51 includes/class-hadir-chat-admin.php:52 includes/class-hadir-chat-admin.php:273
 msgid "Hadir Chat"
 msgstr "حاضر شات"
@@ -124,7 +121,7 @@ msgid "Forms to Hadir"
 msgstr "النماذج إلى حاضر"
 
 #: includes/class-hadir-chat-admin.php:318
-msgid "Hadir AI learns from the site"
+msgid "«حاضر AI» learns from the site"
 msgstr "«حاضر AI» يتعلم من الموقع"
 
 #: includes/class-hadir-chat-admin.php:319

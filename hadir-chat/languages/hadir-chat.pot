@@ -10,13 +10,10 @@ msgstr ""
 "X-Domain: hadir-chat\n"
 
 #. Plugin header
-msgid "Hadir Chat – Live Chat, AI, WhatsApp Login & WooCommerce"
+msgid "Connects your site to the Hadir service: Hadir's chat window with links to your WhatsApp, Messenger, Telegram and Instagram, forms into conversations, «حاضر AI» that learns from your pages, WhatsApp login codes, and with WooCommerce your orders and carts in Hadir's conversations. Every option is chosen in your Hadir dashboard."
 msgstr ""
 
 #. Plugin header
-msgid "Connects your site to the Hadir service: Hadir's chat window with links to your WhatsApp, Messenger, Telegram and Instagram, forms into conversations, Hadir AI that learns from your pages, WhatsApp login codes, and with WooCommerce your orders and carts in Hadir's conversations. Every option is chosen in your Hadir dashboard."
-msgstr ""
-
 #: includes/class-hadir-chat-admin.php:51 includes/class-hadir-chat-admin.php:52 includes/class-hadir-chat-admin.php:273
 msgid "Hadir Chat"
 msgstr ""
@@ -119,7 +116,7 @@ msgid "Forms to Hadir"
 msgstr ""
 
 #: includes/class-hadir-chat-admin.php:318
-msgid "Hadir AI learns from the site"
+msgid "«حاضر AI» learns from the site"
 msgstr ""
 
 #: includes/class-hadir-chat-admin.php:319

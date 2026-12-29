@@ -224,7 +224,8 @@ class Test_Hadir_Chat extends WP_UnitTestCase {
 		$url = Hadir_Chat_Admin::connect_url();
 		$this->assertStringStartsWith( HADIR_CHAT_BASE_URL . '/connect/wordpress?', $url );
 		$this->assertStringContainsString( 'state=', $url );
-		$this->assertStringContainsString( rawurlencode( rawurlencode( home_url() ) ), $url );
+		$this->assertStringContainsString( 'site=' . rawurlencode( home_url() ) . '&', $url );
+		$this->assertStringContainsString( 'return=' . rawurlencode( admin_url( 'admin.php' ) ) . '&', $url );
 	}
 
 	/**

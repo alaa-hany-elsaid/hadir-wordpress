@@ -12,7 +12,9 @@ WP_TESTS_DIR=${WP_TESTS_DIR:-$TMP/wordpress-tests-lib}
 WP_CORE_DIR=${WP_CORE_DIR:-$TMP/wordpress}
 
 if [ "$WP_VERSION" = latest ]; then
-  WP_VERSION=$(curl -fsSL https://api.wordpress.org/core/version-check/1.7/ | sed -n 's/.*"version":"\([^"]*\)".*/\1/p' | head -1)
+  # The answer is one line of JSON, newest offer first: take the first
+  # "version", not (as a greedy .* would) the last, oldest one.
+  WP_VERSION=$(curl -fsSL https://api.wordpress.org/core/version-check/1.7/ | grep -o '"version":"[^"]*"' | head -1 | cut -d'"' -f4)
 fi
 TAG="tags/$WP_VERSION"
 

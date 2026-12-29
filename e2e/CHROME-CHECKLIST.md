@@ -14,7 +14,7 @@ Hadir paths below are under `https://app.hadir.chat/app/accounts/<46|47>/`.
 ## 0. Install
 
 1. wp-admin → Plugins → Add New → Upload Plugin → `hadir-chat.zip` → Install → Activate.
-   - **Expected:** «Hadir Chat – Live Chat, AI, WhatsApp Login & WooCommerce» (Arabic admin:
+   - **Expected:** «Hadir Chat» (Arabic admin:
      «حاضر شات – …») active; a «حاضر شات» menu; nothing on the public site yet.
 
 ## 1. Connect

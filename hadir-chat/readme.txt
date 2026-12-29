@@ -1,14 +1,14 @@
-=== Hadir Chat – Live Chat, AI, WhatsApp Login & WooCommerce ===
+=== Hadir Chat ===
 Contributors: hadirchat
 Tags: live chat, whatsapp, woocommerce, otp, arabic
 Requires at least: 6.0
-Tested up to: 6.7
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Hadir's chat window with your WhatsApp, Messenger, Telegram and Instagram, forms into conversations, AI that learns your pages, WhatsApp login and WooCommerce.
+Live chat with WhatsApp, Messenger, Telegram and Instagram in one Hadir inbox, forms into conversations, WhatsApp login and WooCommerce.
 
 == Description ==
 
@@ -25,7 +25,7 @@ The plugin is deliberately thin. Every option is chosen in your Hadir dashboard 
 * **Where it shows**: pages to include or exclude, and on or off on phones, chosen in Hadir.
 * **Visitor context for your team**: the page, the referrer and the visit's UTM tags, and for a logged-in user their name and email, verified with the chat's identity signature (computed on your server; the secret never reaches a browser).
 * **Forms into conversations**: Contact Form 7, WPForms, Elementor Forms and Gravity Forms submissions of the forms you pick open a conversation in Hadir, with the visitor as a contact. Spam the form plugin caught is never sent.
-* **Hadir AI learns from your site**: the published pages and posts you choose become knowledge for Hadir AI, kept up to date as you edit them, with each answer citing the page. Private, password-protected and noindex pages are left out.
+* **«حاضر AI» learns from your site**: the published pages and posts you choose become knowledge for «حاضر AI», kept up to date as you edit them, with each answer citing the page. Private, password-protected and noindex pages are left out.
 * **A chat button inside a page**: the `[hadir_chat_launcher]` shortcode, a block and an Elementor widget.
 * **WhatsApp login (Hadir Verify)**: log in without a password, verify the phone at registration, reset a password and confirm a login in two steps for the roles you choose, all with a code on WhatsApp. The `[hadir_chat_whatsapp_login]` shortcode and a block place the login anywhere. If codes cannot be sent, your site's normal password login keeps working: nobody is locked out.
 
@@ -60,7 +60,7 @@ This plugin connects your site to the Hadir service (https://hadir.chat), operat
 * **Once a day and after updates**: your site's name, WordPress and plugin versions, whether WooCommerce is active, and the names of your forms, public post types, user roles and payment methods (for the pickers in Hadir).
 * **Chat window (when switched on)**: your visitors' browsers load Hadir's chat window script from your Hadir installation. What visitors type, the page, referrer and UTM tags, and a logged-in user's name and email are sent to Hadir.
 * **Forms (only the forms you pick)**: the submitted fields and the page address.
-* **Hadir AI learning (when switched on)**: the title, link and text of the published pages of the types you choose, and a note when one is removed.
+* **«حاضر AI» learning (when switched on)**: the title, link and text of the published pages of the types you choose, and a note when one is removed.
 * **WhatsApp codes (when switched on)**: the phone number, the visitor's IP address and the code they type are sent to Hadir, which sends and checks the code on WhatsApp. The code is never stored on your site.
 * **Abandoned cart (only after the shopper ticks the consent box)**: the shopper's phone or email, name, country and cart.
 * **Notify me when available (only with the shopper's consent)**: the phone number, the product's name and link.
@@ -78,7 +78,7 @@ In your Hadir dashboard: Settings, Integrations, WordPress. The plugin's own pag
 
 = Does a site use a store of my Hadir plan? =
 
-No. The plugin works on every Hadir plan, the Free plan included (WhatsApp codes, abandoned cart, notify me when available and Hadir AI learning from the site start on the Start plan); a site is a website channel, and only connecting its WooCommerce store uses a store of your plan.
+No. The plugin works on every Hadir plan, the Free plan included (WhatsApp codes, abandoned cart, notify me when available and «حاضر AI» learning from the site start on the Start plan); a site is a website channel, and only connecting its WooCommerce store uses a store of your plan.
 
 = What if WhatsApp codes cannot be sent? =
 
@@ -100,11 +100,14 @@ Hadir is told the site is gone (which also disconnects its WooCommerce store in 
 
 == Changelog ==
 
+= 1.0.5 =
+* The plugin is now called «Hadir Chat» (shorter name, same plugin and settings). «حاضر AI» is written as on the rest of Hadir. Shorter readme summary. Tested with WordPress 7.2 and WooCommerce 11.4.1. Escaping and sanitizing fixes from the WordPress.org Plugin Check.
+
 = 1.0.4 =
 * Abandoned cart now works on WooCommerce's block checkout (Cart & Checkout blocks) too: once the shopper ticks the consent box and types a phone or an email, the cart is reported to Hadir as on the classic checkout. Nothing is sent without the tick, and nothing runs when abandoned cart is not on your Hadir plan. Carts with an email and no phone are reported on both checkouts.
 
 = 1.0.3 =
-* Settings: a feature that is not on your Hadir plan (WhatsApp codes, abandoned cart, notify me when available, Hadir AI learning from the site) shows greyed with «Available from the Start plan», and the verification template card is hidden while WhatsApp codes are not on your plan. Readme: the plugin is available on every Hadir plan, the Free plan included. A locked feature never runs on the site; normal WordPress login and registration are untouched.
+* Settings: a feature that is not on your Hadir plan (WhatsApp codes, abandoned cart, notify me when available, «حاضر AI» learning from the site) shows greyed with «Available from the Start plan», and the verification template card is hidden while WhatsApp codes are not on your plan. Readme: the plugin is available on every Hadir plan, the Free plan included. A locked feature never runs on the site; normal WordPress login and registration are untouched.
 
 = 1.0.2 =
 * WhatsApp login: a «Create verification template» button in the settings creates the verification template in your own WhatsApp Business account, once, on your click; its review status (and Meta's reason if rejected) shows in the settings. Normal WordPress login keeps working whatever the status.
@@ -117,7 +120,7 @@ Hadir is told the site is gone (which also disconnects its WooCommerce store in 
 * Hadir's chat window in the page's language (WPML, Polylang), with «Contact us on» WhatsApp, Messenger, Telegram and Instagram inside it; include/exclude pages; on or off on phones.
 * Visitor context for your team: page, referrer, UTM tags, the product on a product page, and a logged-in user's verified identity.
 * Forms into conversations: Contact Form 7, WPForms, Elementor Forms, Gravity Forms.
-* Hadir AI learns from your published pages and posts.
+* «حاضر AI» learns from your published pages and posts.
 * Chat launcher: shortcode, block and Elementor widget.
 * WhatsApp codes through Hadir Verify: login, registration, password reset, two-step login, and WooCommerce checkout per payment method; never a lockout.
 * WooCommerce: store connect, orders and the current cart in Hadir's conversations, order actions, abandoned cart with consent, notify me when available.
@@ -125,6 +128,9 @@ Hadir is told the site is gone (which also disconnects its WooCommerce store in 
 * Updates from ota.hadir.chat in the standard WordPress updates screen, each package checked against its published SHA-256 checksum.
 
 == Upgrade Notice ==
+
+= 1.0.5 =
+Shorter plugin name, tested with WordPress 7.2.
 
 = 1.0.4 =
 Abandoned cart on the WooCommerce block checkout.
