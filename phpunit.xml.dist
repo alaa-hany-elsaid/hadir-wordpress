@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- WordPress test suite (WP_TESTS_DIR, see tests/bootstrap.php). -->
+<phpunit bootstrap="tests/bootstrap.php" colors="true">
+	<testsuites>
+		<testsuite name="hadir-chat">
+			<directory prefix="test-" suffix=".php">./tests/</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>
