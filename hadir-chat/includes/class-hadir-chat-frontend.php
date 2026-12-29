@@ -1,0 +1,184 @@
+<?php
+/**
+ * The chat window on the site, only as Hadir's configuration says.
+ *
+ * Hadir's own widget (the website channel's SDK), started with:
+ *
+ *   Language: the page's language, WPML and Polylang aware, so an Arabic page
+ *   opens the chat in Arabic and right-to-left.
+ *   Identity: for a logged-in WordPress user, their name and email with an
+ *   identifier hash this SERVER computes with the channel's identity secret
+ *   (the widget's identity validation); the secret never reaches a browser.
+ *   Context: the page's title and address, the referrer and the UTM tags of
+ *   the visit, and on a WooCommerce product page the product, as the
+ *   conversation's attributes, so the agent sees where the visitor is.
+ *   Where: Hadir's included and excluded pages, and phones on or off.
+ *
+ * The «تواصل معنا عبر» channel links live INSIDE the chat window (chosen in
+ * Hadir); this plugin adds no button of its own. A launcher for inside a page
+ * is offered as a shortcode, a block and an Elementor widget
+ * (Hadir_Chat_Launcher).
+ *
+ * @package HadirChat
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Front-end output.
+ */
+final class Hadir_Chat_Frontend {
+
+	/**
+	 * Hooks.
+	 *
+	 * @return void
+	 */
+	public static function init() {
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
+	}
+
+	/**
+	 * The multilingual plugin in use, if any.
+	 *
+	 * @return string|null wpml, polylang or null
+	 */
+	public static function multilingual() {
+		if ( defined( 'ICL_SITEPRESS_VERSION' ) ) {
+			return 'wpml';
+		}
+		return function_exists( 'pll_current_language' ) ? 'polylang' : null;
+	}
+
+	/**
+	 * The page's language, two letters: WPML, then Polylang, then WordPress.
+	 *
+	 * @return string
+	 */
+	public static function language() {
+		$language = '';
+		if ( 'wpml' === self::multilingual() ) {
+			$language = (string) apply_filters( 'wpml_current_language', null ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML's own filter.
+		} elseif ( 'polylang' === self::multilingual() ) {
+			$language = (string) pll_current_language( 'slug' );
+		}
+		if ( '' === $language ) {
+			$language = (string) determine_locale();
+		}
+		return strtolower( substr( $language, 0, 2 ) );
+	}
+
+	/**
+	 * Whether this request may show the chat window.
+	 *
+	 * @return bool
+	 */
+	public static function showable() {
+		if ( is_admin() || is_feed() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return false;
+		}
+		$widget = (array) Hadir_Chat_Config::feature( 'widget' );
+		$path   = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
+		$home   = (string) wp_parse_url( home_url(), PHP_URL_PATH );
+		$only   = isset( $widget['included_pages'] ) ? (array) $widget['included_pages'] : array();
+		$never  = isset( $widget['excluded_pages'] ) ? (array) $widget['excluded_pages'] : (array) Hadir_Chat_Config::feature( 'excluded_pages' );
+		if ( ! empty( $only ) && ! Hadir_Chat_Pages::excluded( $path, $only, $home ) ) {
+			return false;
+		}
+		return ! Hadir_Chat_Pages::excluded( $path, $never, $home );
+	}
+
+	/**
+	 * The chat window: Hadir's SDK, then hadir-chat-widget.js to start it.
+	 *
+	 * @return void
+	 */
+	public static function enqueue() {
+		if ( ! Hadir_Chat_Config::on( 'widget', 'enabled' ) || ! self::showable() ) {
+			return;
+		}
+		$widget   = (array) Hadir_Chat_Config::feature( 'widget' );
+		$base_url = isset( $widget['base_url'] ) ? esc_url_raw( $widget['base_url'] ) : '';
+		$token    = isset( $widget['website_token'] ) ? sanitize_text_field( $widget['website_token'] ) : '';
+		$sdk_path = isset( $widget['sdk_path'] ) ? (string) $widget['sdk_path'] : '/packs/js/sdk.js';
+		if ( '' === $base_url || '' === $token || 0 !== strpos( $base_url, 'https://' ) || 0 !== strpos( $sdk_path, '/' ) ) {
+			return;
+		}
+		$language = self::language();
+		// The SDK is the Hadir service's own chat window (disclosed in readme.txt).
+		// phpcs:disable WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the SDK path carries Hadir's own version.
+		wp_enqueue_script(
+			'hadir-chat-sdk',
+			$base_url . $sdk_path,
+			array(),
+			null,
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
+		// phpcs:enable WordPress.WP.EnqueuedResourceParameters.MissingVersion
+		wp_add_inline_script(
+			'hadir-chat-sdk',
+			'window.hadirSettings = Object.assign({}, window.hadirSettings, ' . wp_json_encode( array( 'locale' => $language ) ) . ');',
+			'before'
+		);
+		wp_enqueue_script( 'hadir-chat-widget', HADIR_CHAT_URL . 'assets/js/hadir-chat-widget.js', array( 'hadir-chat-sdk' ), HADIR_CHAT_VERSION, true );
+		wp_localize_script(
+			'hadir-chat-widget',
+			'hadirChatWidget',
+			array(
+				'websiteToken' => $token,
+				'baseUrl'      => $base_url,
+				'locale'       => $language,
+				'showOnMobile' => ! isset( $widget['show_on_mobile'] ) || false !== $widget['show_on_mobile'],
+				'user'         => self::user( isset( $widget['identity_secret'] ) ? (string) $widget['identity_secret'] : '' ),
+				'context'      => self::context(),
+			)
+		);
+	}
+
+	/**
+	 * A logged-in user, signed with the channel's identity secret here on the
+	 * server. Nothing for a visitor, or without a secret.
+	 *
+	 * @param string $secret The website channel's identity secret.
+	 * @return array|null
+	 */
+	public static function user( $secret ) {
+		if ( ! is_user_logged_in() || '' === $secret ) {
+			return null;
+		}
+		$user       = wp_get_current_user();
+		$identifier = 'wp-' . wp_parse_url( home_url(), PHP_URL_HOST ) . '-' . $user->ID;
+		return array(
+			'identifier'      => $identifier,
+			'identifier_hash' => hash_hmac( 'sha256', $identifier, $secret ),
+			'name'            => $user->display_name,
+			'email'           => $user->user_email,
+			'phone_number'    => (string) get_user_meta( $user->ID, Hadir_Chat_Otp::PHONE_META, true ),
+		);
+	}
+
+	/**
+	 * Where the visitor is: the page, and on a product page, the product.
+	 * The referrer and UTM tags are read in the browser (first touch kept for
+	 * the visit) by hadir-chat-widget.js.
+	 *
+	 * @return array
+	 */
+	public static function context() {
+		$context = array(
+			'page_title' => wp_strip_all_tags( wp_get_document_title() ),
+		);
+		if ( function_exists( 'is_product' ) && is_product() ) {
+			$product = wc_get_product( get_queried_object_id() );
+			if ( $product instanceof WC_Product ) {
+				$context['product_id']   = (string) $product->get_id();
+				$context['product_name'] = $product->get_name();
+				$context['product_url']  = get_permalink( $product->get_id() );
+			}
+		}
+		return $context;
+	}
+}

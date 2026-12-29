@@ -1,0 +1,518 @@
+# Copyright (C) 2026 Hadir
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Hadir Chat 1.0.5\n"
+"Report-Msgid-Bugs-To: https://hadir.chat\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: hadir-chat\n"
+
+#: includes/class-hadir-chat-launcher.php:40
+msgid "Chat with us"
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:282
+msgid "Too many attempts. Wait a minute and try again."
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:314
+msgid "Enter your WhatsApp number with its country code if it is not local."
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:354
+msgid "A code was just sent. Wait a moment before asking for another."
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:354
+msgid "The code could not be sent. Check the number and try again."
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:447 includes/class-hadir-chat-otp.php:452
+msgid "Your number is verified."
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:513
+msgid "This number cannot be used for your account."
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:518
+msgid "Your WhatsApp number is saved."
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:530
+msgid "If this number can be used here, a code is on its way on WhatsApp."
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:539
+msgid "The code is not right or has expired. Ask for a new one."
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:551
+msgid ""
+"WhatsApp codes are not available right now. Reset your password by email "
+"instead."
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:554
+msgid ""
+"WhatsApp codes are not available right now. You can continue without one."
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:556
+msgid "WhatsApp codes are not available right now. Log in with your password."
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:577
+msgid "Sending…"
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:578
+#: includes/class-hadir-chat-admin.php:282
+msgid "Something went wrong. Try again."
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:590 includes/class-hadir-chat-otp.php:785
+#: includes/class-hadir-chat-otp.php:887
+#: includes/class-hadir-chat-woocommerce.php:297
+#: includes/class-hadir-chat-woocommerce.php:298
+msgid "Your WhatsApp number"
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:593
+msgid "Send the code on WhatsApp"
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:595
+msgid "The code from WhatsApp"
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:597
+msgid "Confirm"
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:600
+msgid "Sign in to your account"
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:654 includes/class-hadir-chat-otp.php:695
+msgid "Log in with WhatsApp"
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:665 includes/class-hadir-chat-otp.php:708
+msgid "Reset your password with a WhatsApp code"
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:680
+msgid "Log in with your password"
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:722
+msgid "Confirm it is you"
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:806
+msgid "This number cannot be used for a new account."
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:815
+msgid "Verify your WhatsApp number with the code to create your account."
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:888
+msgid "Not set yet."
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:901
+msgid "Or log in with WhatsApp"
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:919
+msgid "Verify your phone"
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:920
+msgid "This payment method needs your phone verified with a WhatsApp code."
+msgstr ""
+
+#: includes/class-hadir-chat-otp.php:947
+msgid "Verify your phone with the WhatsApp code to use this payment method."
+msgstr ""
+
+#: includes/class-hadir-chat-updater.php:259
+msgid ""
+"The Hadir Chat update did not match its published checksum, so it was not "
+"installed."
+msgstr ""
+
+#: includes/class-hadir-chat-elementor-widget.php:30
+#: includes/class-hadir-chat-elementor-widget.php:57
+msgid "Hadir Chat launcher"
+msgstr ""
+
+#: includes/class-hadir-chat-elementor-widget.php:61
+msgid "Button text"
+msgstr ""
+
+#: includes/class-hadir-chat-woocommerce.php:157
+msgid ""
+"If I do not complete my order, the store may remind me about my cart on "
+"WhatsApp or by email."
+msgstr ""
+
+#: includes/class-hadir-chat-woocommerce.php:227
+msgid "Thank you. We will tell you when it is back."
+msgstr ""
+
+#: includes/class-hadir-chat-woocommerce.php:228
+msgid "That did not work. Check your number and try again."
+msgstr ""
+
+#: includes/class-hadir-chat-woocommerce.php:296
+#: includes/class-hadir-chat-woocommerce.php:303
+#: includes/class-hadir-chat-admin.php:369
+msgid "Notify me when available"
+msgstr ""
+
+#: includes/class-hadir-chat-woocommerce.php:301
+msgid ""
+"I agree to receive one message from the store when this product is back."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:55
+#: includes/class-hadir-chat-admin.php:56
+#: includes/class-hadir-chat-admin.php:313
+msgid "Hadir Chat"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:72
+msgid "Settings"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:231
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:255
+msgid ""
+"Your site is connected to Hadir. Choose what it shows in your Hadir "
+"dashboard."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:256
+msgid "Your site was disconnected from Hadir."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:257
+msgid "The connection was not approved in Hadir."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:258
+msgid "The connection expired. Press «Connect to Hadir» again."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:259
+msgid ""
+"This connect code is not valid or has expired. Press «Connect to Hadir» "
+"again."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:260
+msgid "This connect code was made for another site."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:261
+msgid ""
+"Your Hadir account cannot connect this site. Ask an administrator of your "
+"Hadir account."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:262
+msgid ""
+"Your WooCommerce store is connected to Hadir. Orders arrive in the "
+"background."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:263
+msgid ""
+"Your Hadir plan has no store left. Add a store to your plan, then try again."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:264
+msgid "WooCommerce stores are not available for your Hadir account yet."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:265
+msgid "Hadir could not reach this site over HTTPS."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:266
+msgid "Your verification template was sent to Meta for review."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:267
+msgid ""
+"The verification template was already requested for this Hadir account. It "
+"can be requested only once."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:268
+msgid "Your Hadir account already has a verification template."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:269
+msgid "Connect your WhatsApp number in Hadir first. Nothing was requested."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:270
+msgid ""
+"Hadir has paused creating WhatsApp templates for now. Nothing was requested; "
+"you can try again later."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:271
+msgid ""
+"Your WhatsApp number cannot take a new template yet. Nothing was requested; "
+"try again in a few days."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:272
+msgid ""
+"The verification template cannot be requested right now. Nothing was "
+"requested."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:273
+msgid "Hadir could not be reached. Try again."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:308
+msgid "Available from the Start plan"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:321
+#: includes/class-hadir-chat-admin.php:324
+msgid "Connect to Hadir"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:322
+msgid ""
+"Connect this site to your Hadir account in one click. No password is stored "
+"on this site: Hadir gives it its own access key, which you can revoke from "
+"either side."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:326
+msgid "Your site must use HTTPS before it can be connected to Hadir."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:331
+#: includes/class-hadir-chat-admin.php:336
+msgid "Connect code"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:332
+msgid ""
+"If the way back from Hadir was blocked, copy the value after \"hadir_code=\" "
+"from the address you landed on and paste it here within five minutes."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:338
+msgid "Connect"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:347
+msgid "Connected"
+msgstr ""
+
+#. translators: %s: the Hadir account's name.
+#: includes/class-hadir-chat-admin.php:352
+#, php-format
+msgid "Hadir account: %s"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:361
+msgid "Chat window"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:362
+msgid "Forms to Hadir"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:363
+msgid "Hadir AI learns from the site"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:364
+msgid "WhatsApp codes"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:367
+msgid "WooCommerce store"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:368
+msgid "Abandoned cart"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:385
+msgid "On"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:385
+msgid "Off"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:389
+msgid ""
+"Every option is chosen in your Hadir dashboard, on the WordPress page. "
+"Changes reach this site within a minute."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:391
+msgid "Open settings in Hadir"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:397
+msgid "Connect your WooCommerce store"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:398
+msgid ""
+"Your team sees each customer's orders in Hadir's conversations and can act "
+"on them. WooCommerce asks you to approve Hadir on the next page. Connecting "
+"uses one store of your Hadir plan."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:402
+msgid "Connect WooCommerce store"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:412
+#: includes/class-hadir-chat-admin.php:417
+msgid "Disconnect"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:413
+msgid ""
+"The chat window disappears from this site at once and WhatsApp codes stop. "
+"Your conversations stay in Hadir."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:433
+msgid "Not requested yet"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:434
+msgid "No WhatsApp number connected"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:435
+msgid "Under review by Meta"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:436
+msgid "Approved"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:437
+msgid "Rejected by Meta"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:438
+msgid "Not completed"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:440
+msgid "Unknown"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:459
+msgid "WhatsApp verification template"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:460
+msgid ""
+"WhatsApp login codes are sent from your own WhatsApp number with a "
+"verification template that Meta must approve first."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:462
+msgid "The template's state could not be read from Hadir right now."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:466
+msgid "Status"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:471
+msgid "Arabic"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:472
+msgid "English"
+msgstr ""
+
+#. translators: %s: Meta's reason, as Meta wrote it.
+#: includes/class-hadir-chat-admin.php:488
+#, php-format
+msgid "Reason: %s"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:494
+msgid ""
+"The template is requested only once per Hadir account and is not sent again. "
+"Contact Hadir support if you need help."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:496
+msgid ""
+"Meta usually reviews it within minutes, sometimes up to 24 hours. This page "
+"shows the result."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:498
+msgid ""
+"WhatsApp login codes can be sent once you switch them on in your Hadir "
+"dashboard."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:500
+msgid ""
+"Connect your WhatsApp number in your Hadir dashboard to send login codes "
+"from it."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:503
+msgid "This template was created from your Hadir dashboard."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:507
+msgid "Hadir has paused creating WhatsApp templates for now. Try again later."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:509
+msgid "You can request it only once. If Meta rejects it, it is not sent again."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:510
+msgid "Request the verification template now? This can be done only once."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:513
+msgid "Create verification template"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php:518
+msgid "Normal WordPress login keeps working whatever the template's state."
+msgstr ""
+
+#: includes/class-hadir-chat-forms.php:85
+msgid "All Elementor forms"
+msgstr ""
+
+#: assets/blocks/login-editor.js:18
+msgid ""
+"Shown to visitors who are not logged in, while WhatsApp login is on in Hadir."
+msgstr ""

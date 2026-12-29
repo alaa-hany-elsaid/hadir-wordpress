@@ -1,0 +1,43 @@
+# Hadir Chat plugin CI: PHP lint (7.4 and 8.3), WordPress Coding Standards,
+# the pure-PHP checks, the WordPress test suite, and the zip as an artifact.
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['7.4', '8.3']
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer
+      - run: composer install --no-interaction --no-progress
+      - run: find hadir-chat -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: vendor/bin/phpcs
+      - run: php tests/run-unit.php
+      - name: WordPress test suite
+        run: |
+          sudo apt-get update && sudo apt-get install -y subversion
+          bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 latest
+          vendor/bin/phpunit
+  build:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y gettext zip
+      - run: bin/build-zip.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hadir-chat
+          path: dist/hadir-chat.zip
