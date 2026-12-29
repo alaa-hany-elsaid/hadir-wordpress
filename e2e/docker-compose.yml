@@ -1,0 +1,76 @@
+# Disposable WordPress + WooCommerce for the Hadir Chat end-to-end test
+# (README.md). For a Linux server with a public DNS name only: Hadir talks to
+# the site over HTTPS (WooCommerce's key grant, its webhooks, the plugin's
+# ping), so Caddy gets a real certificate for WP_DOMAIN. Never run on a
+# laptop with no public name, and never point it at production Hadir.
+name: hadir-chat-e2e
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+
+  wordpress:
+    image: wordpress:6.7-php8.2-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_DB_NAME: wordpress
+      # Behind Caddy: WordPress must believe the request was HTTPS.
+      WORDPRESS_CONFIG_EXTRA: |
+        if ( isset( $$_SERVER['HTTP_X_FORWARDED_PROTO'] ) && 'https' === $$_SERVER['HTTP_X_FORWARDED_PROTO'] ) { $$_SERVER['HTTPS'] = 'on'; }
+        define( 'HADIR_CHAT_BASE_URL', '${HADIR_BASE_URL:?set HADIR_BASE_URL in .env}' );
+    volumes:
+      - wp:/var/www/html
+      - ../dist:/hadir-dist:ro
+
+  wpcli:
+    image: wordpress:cli-2.11-php8.2
+    user: "33:33"
+    depends_on:
+      - wordpress
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp:/var/www/html
+      - ../dist:/hadir-dist:ro
+    entrypoint: ["wp"]
+    profiles: ["cli"]
+
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    depends_on:
+      - wordpress
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      WP_DOMAIN: ${WP_DOMAIN:?set WP_DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+volumes:
+  db:
+  wp:
+  caddy:
