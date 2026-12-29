@@ -3,18 +3,21 @@
  * WooCommerce, only when WooCommerce is active on this site AND Hadir has
  * switched the feature on for this site (both off by default):
  *
- *   Abandoned cart: a consent box at checkout. Only after the shopper ticks
- *                   it is their phone/email and cart sent to Hadir (once they
- *                   typed one), and an order placed afterwards marks the cart
- *                   recovered. Nothing is sent without the tick.
+ *   Abandoned cart: like Salla, Zid, YouCan and Tjar (owner, 2026-12-29), no
+ *                   consent box: once the shopper types a phone or an email at
+ *                   checkout, their contact and cart go to Hadir, and an order
+ *                   placed afterwards marks the cart recovered. One short line
+ *                   under the phone field says reminders may come. Hadir keeps
+ *                   the rest: opt-outs always win, quiet hours, at most one a
+ *                   day and three a week, and WhatsApp's 24-hour window.
  *   Back in stock: «أعلمني عند التوفر» on a sold-out product: phone, a
  *                   consent box, and Hadir tells them when it is back.
  *
  * Classic and block checkout. The block checkout (Cart & Checkout blocks,
- * Store API) gets the consent box through WooCommerce's additional checkout
- * fields (8.9+); a small script reads the consent and the contact from the
- * block checkout's own data stores and reports the cart through the same
- * admin-ajax action, consent rule, limit and payload as the classic one.
+ * Store API): a small script reads the contact from the block checkout's own
+ * data stores, shows the same notice line under the phone field and reports
+ * the cart through the same admin-ajax action, limit and payload as the
+ * classic one.
  * Either checkout marks the cart recovered when the order is placed.
  *
  * Every browser call is an admin-ajax action with a nonce and a per-IP limit;
@@ -33,8 +36,6 @@ defined( 'ABSPATH' ) || exit;
 final class Hadir_Chat_WooCommerce {
 
 	const SESSION_TOKEN = 'hadir_chat_cart_token';
-	const CONSENT_FIELD = 'hadir_chat_cart_consent';
-	const BLOCK_FIELD   = 'hadir-chat/cart-consent';
 	const RATE_LIMIT    = 20;
 	const PLUGIN        = 'woocommerce/woocommerce.php';
 
@@ -126,12 +127,11 @@ final class Hadir_Chat_WooCommerce {
 		if ( ! self::active() ) {
 			return;
 		}
-		add_action( 'woocommerce_review_order_before_submit', array( __CLASS__, 'consent_box' ) );
+		add_filter( 'woocommerce_billing_fields', array( __CLASS__, 'phone_notice' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		add_action( 'woocommerce_single_product_summary', array( __CLASS__, 'stock_form' ), 31 );
 		add_action( 'woocommerce_checkout_order_processed', array( __CLASS__, 'order_placed' ) );
 		add_action( 'woocommerce_store_api_checkout_order_processed', array( __CLASS__, 'order_placed' ) );
-		add_action( 'woocommerce_init', array( __CLASS__, 'block_consent_field' ) );
 		foreach ( array( 'hadir_chat_cart', 'hadir_chat_stock' ) as $action ) {
 			add_action( 'wp_ajax_' . $action, array( __CLASS__, $action ) );
 			add_action( 'wp_ajax_nopriv_' . $action, array( __CLASS__, $action ) );
@@ -149,47 +149,26 @@ final class Hadir_Chat_WooCommerce {
 	}
 
 	/**
-	 * The consent text, the same everywhere.
+	 * The one line under the phone field, the same on both checkouts.
 	 *
 	 * @return string
 	 */
-	public static function consent_text() {
-		return __( 'If I do not complete my order, the store may remind me about my cart on WhatsApp or by email.', 'hadir-chat' );
+	public static function notice_text() {
+		return __( 'We may remind you about your cart on WhatsApp.', 'hadir-chat' );
 	}
 
 	/**
-	 * Classic checkout: the consent box, unticked.
+	 * Classic checkout: the notice as the phone field's own description.
 	 *
-	 * @return void
+	 * @param array $fields WooCommerce's billing fields.
+	 * @return array
 	 */
-	public static function consent_box() {
-		if ( ! self::on( 'abandoned_cart' ) ) {
-			return;
+	public static function phone_notice( $fields ) {
+		if ( ! self::on( 'abandoned_cart' ) || ! is_array( $fields ) || ! isset( $fields['billing_phone'] ) ) {
+			return $fields;
 		}
-		printf(
-			'<p class="form-row hadir-chat-consent"><label class="woocommerce-form__label woocommerce-form__label-for-checkbox checkbox"><input type="checkbox" class="woocommerce-form__input woocommerce-form__input-checkbox input-checkbox" name="%1$s" id="%1$s" value="1" /> <span>%2$s</span></label></p>',
-			esc_attr( self::CONSENT_FIELD ),
-			esc_html( self::consent_text() )
-		);
-	}
-
-	/**
-	 * Block checkout: the same consent as an additional checkout field.
-	 *
-	 * @return void
-	 */
-	public static function block_consent_field() {
-		if ( ! function_exists( 'woocommerce_register_additional_checkout_field' ) || ! self::on( 'abandoned_cart' ) ) {
-			return;
-		}
-		woocommerce_register_additional_checkout_field(
-			array(
-				'id'       => self::BLOCK_FIELD,
-				'label'    => self::consent_text(),
-				'location' => 'order',
-				'type'     => 'checkbox',
-			)
-		);
+		$fields['billing_phone']['description'] = self::notice_text();
+		return $fields;
 	}
 
 	/**
@@ -212,8 +191,7 @@ final class Hadir_Chat_WooCommerce {
 				$handle,
 				'hadirChatCheckout',
 				$data + array(
-					'field'      => self::CONSENT_FIELD,
-					'blockField' => self::BLOCK_FIELD,
+					'notice' => self::notice_text(),
 				)
 			);
 		}
@@ -253,16 +231,15 @@ final class Hadir_Chat_WooCommerce {
 	}
 
 	/**
-	 * The contact a cart may be reported with, or null: nothing without the
-	 * consent, and a phone or an email is enough (an email-only cart is
-	 * reported too). The values come sanitised. Pure PHP.
+	 * The contact a cart may be reported with, or null: a phone or an email
+	 * is enough (an email-only cart is reported too; Hadir waits for a phone
+	 * before WhatsApp). The values come sanitised. Pure PHP.
 	 *
-	 * @param bool  $consent The shopper ticked the consent box.
-	 * @param array $fields  phone, email, first_name, last_name, country.
+	 * @param array $fields phone, email, first_name, last_name, country.
 	 * @return array|null {phone, email, name, country}
 	 */
-	public static function cart_contact( $consent, $fields ) {
-		if ( ! $consent || ! is_array( $fields ) ) {
+	public static function cart_contact( $fields ) {
+		if ( ! is_array( $fields ) ) {
 			return null;
 		}
 		$get   = static function ( $key ) use ( $fields ) {
@@ -307,7 +284,7 @@ final class Hadir_Chat_WooCommerce {
 	}
 
 	/**
-	 * AJAX: the shopper ticked the consent and typed a phone or an email.
+	 * AJAX: the shopper typed a phone or an email at checkout.
 	 *
 	 * @return void
 	 */
@@ -318,7 +295,6 @@ final class Hadir_Chat_WooCommerce {
 		}
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified in public_guard().
 		$contact = self::cart_contact(
-			! empty( $_POST['consent'] ),
 			array(
 				'phone'      => isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '',
 				'email'      => isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '',
@@ -359,7 +335,6 @@ final class Hadir_Chat_WooCommerce {
 					'email'        => $contact['email'],
 					'name'         => $contact['name'],
 					'country'      => '' !== $contact['country'] ? $contact['country'] : WC()->countries->get_base_country(),
-					'consent'      => true,
 					'total'        => wc_format_decimal( $cart->get_total( 'edit' ), wc_get_price_decimals() ),
 					'currency'     => get_woocommerce_currency(),
 					'checkout_url' => wc_get_checkout_url(),

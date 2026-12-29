@@ -33,7 +33,7 @@ The plugin is deliberately thin. Every option is chosen in your Hadir dashboard 
 
 * **Orders in Hadir**: connect the store once (WooCommerce asks you to approve Hadir) and your team sees each customer's orders and current cart in the conversation, changes an order's status and adds notes from there, and sends a product from your catalogue. Connecting a store uses one store of your Hadir plan.
 * **Phone verification at checkout**: a WhatsApp code, required or optional per payment method (for example required for cash on delivery), with a quick sign-in when the number has an account.
-* **Abandoned cart**: a consent box at checkout, on the classic checkout and the block checkout. Only shoppers who tick it and leave are kept, for the abandoned cart reminder; a phone or an email is enough.
+* **Abandoned cart**: on the classic checkout and the block checkout, like Salla, Zid and other stores: once a shopper types a phone or an email and leaves, the cart is kept for the reminder. One short line under the phone field says the store may remind them on WhatsApp. Hadir keeps opt-outs, quiet hours and daily and weekly limits.
 * **Notify me when available**: a form on sold-out products; shoppers who agree are told once when it is back.
 * **On a product page** the chat opens with the product as context for your team.
 
@@ -62,7 +62,7 @@ This plugin connects your site to the Hadir service (https://hadir.chat), operat
 * **Forms (only the forms you pick)**: the submitted fields and the page address.
 * **Hadir AI learning (when switched on)**: the title, link and text of the published pages of the types you choose, and a note when one is removed.
 * **WhatsApp codes (when switched on)**: the phone number, the visitor's IP address and the code they type are sent to Hadir, which sends and checks the code on WhatsApp. The code is never stored on your site.
-* **Abandoned cart (only after the shopper ticks the consent box)**: the shopper's phone or email, name, country and cart.
+* **Abandoned cart (once the shopper types a phone or an email at checkout)**: the shopper's phone or email, name, country and cart.
 * **Notify me when available (only with the shopper's consent)**: the phone number, the product's name and link.
 * **Update check (the copy downloaded from hadir.chat only)**: about every six hours WordPress reads https://ota.hadir.chat/wordpress/hadir-chat.json with a plain request that carries no information about your site, and downloads the update package from ota.hadir.chat when you update.
 

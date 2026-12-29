@@ -65,7 +65,8 @@ Also worth checking by hand while it runs (screenshots for the report):
 - Hadir → Settings → Integrations → WordPress: turn on the chat window and the WhatsApp
   button; within a minute (the ping) the site shows both; add `/checkout` to the excluded
   pages and check it disappears there.
-- With «السلة المتروكة» on: the checkout shows the consent box; tick it, type a phone, leave;
+- With «السلة المتروكة» on: the checkout shows one notice line under the phone field (no box);
+  type a phone, leave;
   the cart appears as a `cart.abandoned` store event; place an order and it is recovered.
 - With «أعلمني عند التوفر» on (and `hadir_back_in_stock` on the account): the sold-out product
   shows the form; restock it (`wp wc product update <id> --stock_quantity=5`) and the request

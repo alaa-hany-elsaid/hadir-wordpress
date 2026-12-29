@@ -310,10 +310,6 @@ msgstr ""
 msgid "Verify your phone with the WhatsApp code to use this payment method."
 msgstr ""
 
-#: includes/class-hadir-chat-woocommerce.php:103
-msgid "If I do not complete my order, the store may remind me about my cart on WhatsApp or by email."
-msgstr ""
-
 #: includes/class-hadir-chat-woocommerce.php:162
 msgid "Thank you. We will tell you when it is back."
 msgstr ""
@@ -458,4 +454,8 @@ msgstr ""
 
 #: includes/class-hadir-chat-admin.php
 msgid "Normal WordPress login keeps working whatever the template's state."
+msgstr ""
+
+#: includes/class-hadir-chat-woocommerce.php:157
+msgid "We may remind you about your cart on WhatsApp."
 msgstr ""
