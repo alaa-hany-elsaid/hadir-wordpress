@@ -1,0 +1,392 @@
+<?php
+/**
+ * The plugin inside WordPress: the ping route only accepts Hadir's signed,
+ * fresh ping; an unconnected site shows nothing; the admin page's actions need
+ * the capability. Hadir itself is never called (pre_http_request).
+ *
+ * @package HadirChat
+ */
+
+/**
+ * Hadir Chat tests.
+ */
+class Test_Hadir_Chat extends WP_UnitTestCase {
+
+	const TOKEN = 'fake-site-token-for-tests';
+
+	/**
+	 * Hadir answers 403 plan_unavailable for the config when true.
+	 *
+	 * @var bool
+	 */
+	private $plan_locked = false;
+
+	/**
+	 * Extra keys merged into the signed config (e.g. `locked`).
+	 *
+	 * @var array
+	 */
+	private $extra_config = array();
+
+	/**
+	 * Requests made to Hadir: [ url, args ].
+	 *
+	 * @var array
+	 */
+	private $requests = array();
+
+	/**
+	 * A connected site, and no real HTTP.
+	 */
+	public function set_up() {
+		parent::set_up();
+		update_option( Hadir_Chat_Api::OPTION_TOKEN, self::TOKEN );
+		add_filter( 'pre_http_request', array( $this, 'fake_hadir' ), 10, 3 );
+		do_action( 'rest_api_init' );
+	}
+
+	/**
+	 * Hadir's config endpoint, signed; everything else 404.
+	 *
+	 * @param false|array $pre  Short-circuit.
+	 * @param array       $args Request arguments.
+	 * @param string      $url  URL.
+	 * @return array
+	 */
+	public function fake_hadir( $pre, $args, $url ) {
+		if ( false !== $pre ) {
+			return $pre;
+		}
+		$this->requests[] = array( $url, $args );
+		if ( $this->plan_locked && false !== strpos( $url, '/api/wordpress/v1/' ) ) {
+			return array(
+				'headers'  => array(),
+				'body'     => wp_json_encode(
+					array(
+						'error'   => 'plan_unavailable',
+						'message' => array(
+							'ar' => 'متاحة في باقات انطلاقة ونمو وأعمال',
+							'en' => 'Available on the Start, Growth and Business plans',
+						),
+					)
+				),
+				'response' => array(
+					'code'    => 403,
+					'message' => 'Forbidden',
+				),
+			);
+		}
+		if ( false !== strpos( $url, '/api/wordpress/v1/config' ) ) {
+			$body = wp_json_encode(
+				array(
+					'ttl'             => 300,
+					'excluded_pages'  => array( '/checkout' ),
+					'widget'          => array( 'enabled' => false ),
+					'otp'             => array(
+						'enabled'          => true,
+						'login'            => true,
+						'two_factor_roles' => array(),
+					),
+					'woocommerce'     => array( 'connected' => false ),
+				) + $this->extra_config
+			);
+			return array(
+				'headers'  => array( 'x-hadir-signature' => Hadir_Chat_Signature::sign( $body, self::TOKEN ) ),
+				'body'     => $body,
+				'response' => array(
+					'code'    => 200,
+					'message' => 'OK',
+				),
+			);
+		}
+		return array(
+			'headers'  => array(),
+			'body'     => '{}',
+			'response' => array(
+				'code'    => 404,
+				'message' => 'Not Found',
+			),
+		);
+	}
+
+	/**
+	 * A signed configuration is read; its switches are obeyed.
+	 */
+	public function test_signed_config_is_read() {
+		Hadir_Chat_Config::flush();
+		$this->assertTrue( Hadir_Chat_Otp::on( 'login' ) );
+		$this->assertFalse( Hadir_Chat_Otp::on( '2fa' ) );
+		$this->assertFalse( Hadir_Chat_Config::on( 'widget', 'enabled' ) );
+	}
+
+	/**
+	 * A feature Hadir lists in `locked` never runs, whatever its switch says,
+	 * and the settings page shows it greyed with the upgrade line.
+	 */
+	public function test_locked_otp_never_runs_and_shows_locked() {
+		$this->extra_config = array(
+			'locked'        => array( 'otp', 'ai_knowledge', 'not_a_feature' ),
+			'upgrade_label' => array(
+				'ar' => 'متاح من باقة انطلاقة',
+				'en' => 'Available from the Start plan',
+			),
+		);
+		Hadir_Chat_Config::flush();
+		$this->assertFalse( Hadir_Chat_Otp::on( 'login' ) );
+		$this->assertFalse( Hadir_Chat_Config::on( 'otp', 'enabled' ) );
+		$this->assertSame( array( 'otp', 'ai_knowledge' ), Hadir_Chat_Config::locked_in( Hadir_Chat_Config::get() ) );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		ob_start();
+		Hadir_Chat_Admin::render();
+		$html = ob_get_clean();
+		$this->assertStringContainsString( 'hadir-chat-locked', $html );
+		$this->assertStringContainsString( 'Available from the Start plan', $html );
+		$this->assertStringNotContainsString( 'hadir-chat-template', $html );
+	}
+
+	/**
+	 * No `locked` (an older Hadir) or a wrong type: the page renders as before.
+	 */
+	public function test_odd_locked_is_ignored() {
+		foreach ( array( array(), array( 'locked' => 'otp' ), array( 'locked' => array( 7 ) ) ) as $extra ) {
+			$this->extra_config = $extra;
+			Hadir_Chat_Config::flush();
+			$this->assertTrue( Hadir_Chat_Otp::on( 'login' ) );
+			wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+			ob_start();
+			Hadir_Chat_Admin::render();
+			$html = ob_get_clean();
+			$this->assertStringNotContainsString( 'hadir-chat-locked', $html );
+		}
+	}
+
+	/**
+	 * Without a connection nothing is switched on.
+	 */
+	public function test_unconnected_site_does_nothing() {
+		delete_option( Hadir_Chat_Api::OPTION_TOKEN );
+		Hadir_Chat_Config::flush();
+		$this->assertSame( array(), Hadir_Chat_Config::get() );
+	}
+
+	/**
+	 * The ping drops the cache only with a valid, fresh signature.
+	 */
+	public function test_ping_needs_a_fresh_signature() {
+		set_transient( Hadir_Chat_Config::TRANSIENT, array( 'cached' => true ), 300 );
+
+		$forged = new WP_REST_Request( 'POST', '/hadir-chat/v1/ping' );
+		$forged->set_body( wp_json_encode( array( 'ts' => time() ) ) );
+		$forged->set_header( 'X-Hadir-Signature', 'forged' );
+		$this->assertSame( 401, rest_get_server()->dispatch( $forged )->get_status() );
+		$this->assertNotFalse( get_transient( Hadir_Chat_Config::TRANSIENT ) );
+
+		$old_body = wp_json_encode( array( 'ts' => time() - 3600 ) );
+		$old      = new WP_REST_Request( 'POST', '/hadir-chat/v1/ping' );
+		$old->set_body( $old_body );
+		$old->set_header( 'X-Hadir-Signature', Hadir_Chat_Signature::sign( $old_body, self::TOKEN ) );
+		$this->assertSame( 401, rest_get_server()->dispatch( $old )->get_status() );
+
+		$body = wp_json_encode( array( 'ts' => time() ) );
+		$ping = new WP_REST_Request( 'POST', '/hadir-chat/v1/ping' );
+		$ping->set_body( $body );
+		$ping->set_header( 'X-Hadir-Signature', Hadir_Chat_Signature::sign( $body, self::TOKEN ) );
+		$this->assertSame( 200, rest_get_server()->dispatch( $ping )->get_status() );
+		$this->assertFalse( get_transient( Hadir_Chat_Config::TRANSIENT ) );
+	}
+
+	/**
+	 * An unsigned or forged OTP answer is a fallback, never a sign-in.
+	 */
+	public function test_unsigned_otp_answer_is_a_fallback() {
+		$answer = Hadir_Chat_Api::otp( 'check', array( 'purpose' => 'login' ) );
+		$this->assertFalse( $answer['ok'] );
+		$this->assertTrue( $answer['fallback'] );
+	}
+
+	/**
+	 * Only a VERIFIED phone (user meta) names a login.
+	 */
+	public function test_login_only_by_verified_phone() {
+		$user = self::factory()->user->create();
+		update_user_meta( $user, 'billing_phone', '0501234567' );
+		$this->assertNull( Hadir_Chat_Otp::user_by_phone( '+966501234567' ) );
+		update_user_meta( $user, Hadir_Chat_Otp::PHONE_META, '+966501234567' );
+		$this->assertSame( $user, Hadir_Chat_Otp::user_by_phone( '+966501234567' )->ID );
+	}
+
+	/**
+	 * The connect link names this site, its admin page and a state.
+	 */
+	public function test_connect_url() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$url = Hadir_Chat_Admin::connect_url();
+		$this->assertStringStartsWith( HADIR_CHAT_BASE_URL . '/connect/wordpress?', $url );
+		$this->assertStringContainsString( 'state=', $url );
+		$this->assertStringContainsString( rawurlencode( rawurlencode( home_url() ) ), $url );
+	}
+
+	/**
+	 * Not on the plan: the connection stays, everything is off, the page
+	 * says so; a later successful fetch lifts it.
+	 */
+	public function test_plan_unavailable_keeps_the_connection() {
+		$this->plan_locked = true;
+		Hadir_Chat_Config::flush();
+		$this->assertSame( array(), Hadir_Chat_Config::get() );
+		$this->assertSame( self::TOKEN, Hadir_Chat_Api::token() );
+		$this->assertTrue( Hadir_Chat_Api::plan_locked() );
+		$this->assertFalse( Hadir_Chat_Config::on( 'otp', 'enabled' ) );
+		$this->assertFalse( Hadir_Chat_Otp::on( 'login' ) );
+
+		$this->plan_locked = false;
+		Hadir_Chat_Config::flush();
+		$this->assertTrue( Hadir_Chat_Config::on( 'otp', 'enabled' ) );
+		$this->assertFalse( Hadir_Chat_Api::plan_locked() );
+	}
+
+	/**
+	 * A plan refusal on any other endpoint keeps the token and has the
+	 * configuration asked again.
+	 */
+	public function test_plan_unavailable_on_events_keeps_the_token() {
+		set_transient( Hadir_Chat_Config::TRANSIENT, array( 'cached' => true ), 300 );
+		$this->plan_locked = true;
+		$result            = Hadir_Chat_Api::event( array( 'type' => 'form' ) );
+		$this->assertWPError( $result );
+		$this->assertSame( 'hadir_chat_plan_unavailable', $result->get_error_code() );
+		$this->assertSame( self::TOKEN, Hadir_Chat_Api::token() );
+		$this->assertFalse( get_transient( Hadir_Chat_Config::TRANSIENT ) );
+	}
+
+	/**
+	 * The plan message follows the admin's language.
+	 */
+	public function test_plan_notice_language() {
+		update_option( Hadir_Chat_Api::OPTION_PLAN, Hadir_Chat_Api::PLAN_DEFAULT );
+		$user = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $user );
+		update_user_meta( $user, 'locale', 'ar' );
+		$this->assertSame( Hadir_Chat_Api::PLAN_DEFAULT['ar'], Hadir_Chat_Api::plan_notice() );
+		update_user_meta( $user, 'locale', 'en_US' );
+		$this->assertSame( Hadir_Chat_Api::PLAN_DEFAULT['en'], Hadir_Chat_Api::plan_notice() );
+	}
+
+	/**
+	 * WooCommerce switched off or on is reported at once, with its new state;
+	 * the connection is untouched.
+	 */
+	public function test_woocommerce_toggle_is_reported() {
+		Hadir_Chat_WooCommerce::plugin_deactivated( 'woocommerce/woocommerce.php' );
+		$heartbeat = $this->last_request( '/api/wordpress/v1/heartbeat' );
+		$this->assertNotNull( $heartbeat );
+		$body = json_decode( $heartbeat[1]['body'], true );
+		$this->assertFalse( $body['woocommerce_active'] );
+		$this->assertSame( array(), $body['gateways'] );
+		$this->assertFalse( $heartbeat[1]['blocking'] );
+
+		$this->requests = array();
+		Hadir_Chat_WooCommerce::plugin_activated( 'woocommerce/woocommerce.php' );
+		$body = json_decode( $this->last_request( '/api/wordpress/v1/heartbeat' )[1]['body'], true );
+		$this->assertTrue( $body['woocommerce_active'] );
+		$this->assertSame( self::TOKEN, Hadir_Chat_Api::token() );
+
+		$this->requests = array();
+		Hadir_Chat_WooCommerce::plugin_activated( 'akismet/akismet.php' );
+		$this->assertNull( $this->last_request( '/api/wordpress/v1/heartbeat' ) );
+	}
+
+	/**
+	 * Without WooCommerce its hooks are not added.
+	 */
+	public function test_no_woocommerce_hooks_without_woocommerce() {
+		if ( class_exists( 'WooCommerce' ) ) {
+			$this->markTestSkipped( 'WooCommerce is loaded.' );
+		}
+		Hadir_Chat_WooCommerce::init();
+		$this->assertFalse( has_action( 'woocommerce_checkout_order_processed', array( 'Hadir_Chat_WooCommerce', 'order_placed' ) ) );
+		$this->assertFalse( has_action( 'wp_ajax_nopriv_hadir_chat_cart', array( 'Hadir_Chat_WooCommerce', 'hadir_chat_cart' ) ) );
+	}
+
+	/**
+	 * The update entry comes from the published file, and only a package with
+	 * the published SHA-256 is handed to WordPress.
+	 */
+	public function test_updater_entry_and_checksum() {
+		if ( ! class_exists( 'Hadir_Chat_Updater' ) ) {
+			$this->markTestSkipped( 'WordPress.org build: no updater.' );
+		}
+		$zip = wp_tempnam( 'hadir-chat-test' );
+		file_put_contents( $zip, 'zip bytes' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		$release = array(
+			'name'         => 'Hadir Chat',
+			'slug'         => 'hadir-chat',
+			'version'      => '9.9.9',
+			'download_url' => 'https://ota.hadir.chat/wordpress/hadir-chat-9.9.9.zip',
+			'sha256'       => hash_file( 'sha256', $zip ),
+			'requires'     => '6.0',
+			'requires_php' => '7.4',
+			'tested'       => '6.7',
+			'last_updated' => '2026-12-18',
+			'homepage'     => 'https://hadir.chat',
+			'sections'     => array( 'changelog' => 'Fixes.' ),
+		);
+		set_site_transient( Hadir_Chat_Updater::TRANSIENT, Hadir_Chat_Updater::validate( $release ), 300 );
+
+		$entry = Hadir_Chat_Updater::update( false, array( 'Version' => '1.0.0' ), plugin_basename( HADIR_CHAT_FILE ), array() );
+		$this->assertSame( '9.9.9', $entry['new_version'] );
+		$this->assertSame( $release['download_url'], $entry['package'] );
+		$this->assertFalse( Hadir_Chat_Updater::update( false, array( 'Version' => '1.0.0' ), 'other/other.php', array() ) );
+
+		$details = Hadir_Chat_Updater::details( false, 'plugin_information', (object) array( 'slug' => 'hadir-chat' ) );
+		$this->assertSame( '9.9.9', $details->version );
+		$this->assertArrayHasKey( 'changelog', $details->sections );
+
+		$this->assertSame( 'untouched', Hadir_Chat_Updater::pre_download( 'untouched', $release['download_url'] ) );
+		$this->assertFalse( Hadir_Chat_Updater::pre_download( false, 'https://downloads.wordpress.org/plugin/x.zip' ) );
+
+		$serve = static function ( $pre, $args ) use ( $zip ) {
+			if ( ! empty( $args['filename'] ) ) {
+				copy( $zip, $args['filename'] );
+			}
+			return array(
+				'headers'  => array(),
+				'body'     => '',
+				'response' => array(
+					'code'    => 200,
+					'message' => 'OK',
+				),
+				'filename' => isset( $args['filename'] ) ? $args['filename'] : null,
+			);
+		};
+		add_filter( 'pre_http_request', $serve, 5, 2 );
+		$file = Hadir_Chat_Updater::pre_download( false, $release['download_url'] );
+		$this->assertIsString( $file );
+		$this->assertSame( $release['sha256'], hash_file( 'sha256', $file ) );
+		wp_delete_file( $file );
+
+		$release['sha256'] = str_repeat( '0', 64 );
+		set_site_transient( Hadir_Chat_Updater::TRANSIENT, Hadir_Chat_Updater::validate( $release ), 300 );
+		$refused = Hadir_Chat_Updater::pre_download( false, $release['download_url'] );
+		remove_filter( 'pre_http_request', $serve, 5 );
+		$this->assertWPError( $refused );
+		$this->assertSame( 'hadir_chat_checksum', $refused->get_error_code() );
+		wp_delete_file( $zip );
+	}
+
+	/**
+	 * The last request to a path, or null.
+	 *
+	 * @param string $path Path.
+	 * @return array|null
+	 */
+	private function last_request( $path ) {
+		foreach ( array_reverse( $this->requests ) as $request ) {
+			if ( false !== strpos( $request[0], $path ) ) {
+				return $request;
+			}
+		}
+		return null;
+	}
+}
