@@ -4,7 +4,7 @@ Tags: live chat, whatsapp, woocommerce, otp, arabic
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,10 @@ Hadir is told the site is gone (which also disconnects its WooCommerce store in 
 
 == Changelog ==
 
+= 1.0.6 =
+* Abandoned cart works like on Salla and Zid: no consent box at checkout. Once a shopper types a phone or an email and leaves, the cart goes to Hadir for the reminder, on the classic and the block checkout. One short line under the phone field says the store may remind them on WhatsApp. Hadir keeps opt-outs, quiet hours and the daily and weekly limits.
+* «أعلمني عند التوفر» is unchanged.
+
 = 1.0.4 =
 * Abandoned cart now works on WooCommerce's block checkout (Cart & Checkout blocks) too: once the shopper ticks the consent box and types a phone or an email, the cart is reported to Hadir as on the classic checkout. Nothing is sent without the tick, and nothing runs when abandoned cart is not on your Hadir plan. Carts with an email and no phone are reported on both checkouts.
 
@@ -125,6 +129,9 @@ Hadir is told the site is gone (which also disconnects its WooCommerce store in 
 * Updates from ota.hadir.chat in the standard WordPress updates screen, each package checked against its published SHA-256 checksum.
 
 == Upgrade Notice ==
+
+= 1.0.6 =
+Abandoned cart reminders for every shopper who leaves checkout, without a consent box.
 
 = 1.0.4 =
 Abandoned cart on the WooCommerce block checkout.
