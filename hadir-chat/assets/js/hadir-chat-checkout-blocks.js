@@ -43,14 +43,17 @@
 		[ 'billing-phone', 'shipping-phone' ].forEach( function ( id ) {
 			var input = document.getElementById( id );
 			var holder = input && input.closest( '.wc-block-components-text-input' );
-			if ( ! holder || holder.parentNode.querySelector( '.hadir-chat-cart-notice[data-for="' + id + '"]' ) ) {
+			if ( ! holder || holder.querySelector( '.hadir-chat-cart-notice' ) ) {
 				return;
 			}
-			var line = document.createElement( 'p' );
+			// Inside the phone field's own box, so it stays under that field in
+			// the two-column address grid.
+			var line = document.createElement( 'span' );
 			line.className = 'hadir-chat-cart-notice wc-block-components-checkout-step__description';
-			line.setAttribute( 'data-for', id );
+			line.style.display = 'block';
+			line.style.marginTop = '4px';
 			line.textContent = config.notice;
-			holder.insertAdjacentElement( 'afterend', line );
+			holder.appendChild( line );
 		} );
 	}
 
