@@ -127,7 +127,7 @@ final class Hadir_Chat_WooCommerce {
 		if ( ! self::active() ) {
 			return;
 		}
-		add_filter( 'woocommerce_billing_fields', array( __CLASS__, 'phone_notice' ) );
+		add_filter( 'woocommerce_form_field', array( __CLASS__, 'phone_notice' ), 10, 2 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		add_action( 'woocommerce_single_product_summary', array( __CLASS__, 'stock_form' ), 31 );
 		add_action( 'woocommerce_checkout_order_processed', array( __CLASS__, 'order_placed' ) );
@@ -158,17 +158,18 @@ final class Hadir_Chat_WooCommerce {
 	}
 
 	/**
-	 * Classic checkout: the notice as the phone field's own description.
+	 * Classic checkout: the notice as a line of its own under the phone field
+	 * (a field description shows only as a tooltip while the field has focus).
 	 *
-	 * @param array $fields WooCommerce's billing fields.
-	 * @return array
+	 * @param string $field The field's HTML.
+	 * @param string $key   The field's key.
+	 * @return string
 	 */
-	public static function phone_notice( $fields ) {
-		if ( ! self::on( 'abandoned_cart' ) || ! is_array( $fields ) || ! isset( $fields['billing_phone'] ) ) {
-			return $fields;
+	public static function phone_notice( $field, $key ) {
+		if ( 'billing_phone' !== $key || ! is_string( $field ) || ! self::on( 'abandoned_cart' ) ) {
+			return $field;
 		}
-		$fields['billing_phone']['description'] = self::notice_text();
-		return $fields;
+		return $field . '<p class="form-row form-row-wide hadir-chat-cart-notice"><small>' . esc_html( self::notice_text() ) . '</small></p>';
 	}
 
 	/**
