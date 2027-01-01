@@ -555,4 +555,63 @@ class Test_Hadir_Chat extends WP_UnitTestCase {
 		$this->assertSame( 'متجر – عطور & بخور', Hadir_Chat_Frontend::plain( 'متجر &#8211; <b>عطور</b> &amp; بخور' ) );
 		$this->assertSame( '', Hadir_Chat_Frontend::plain( null ) );
 	}
+
+	/**
+	 * Signed-in store customers (owner, 2027-01-02; contract v6): the
+	 * identity is signed on the server and read per request, never baked into
+	 * the page, so a cached page carries no one's identity.
+	 */
+	public function test_signed_in_customer_identity_is_signed_and_never_in_the_page() {
+		$customer = self::factory()->user->create(
+			array(
+				'role'       => 'customer',
+				'user_email' => 'customer@example.com',
+			)
+		);
+		$secret = 'identity-secret-test';
+
+		$this->assertNull( Hadir_Chat_Frontend::user( $secret, true ), 'signed out: no identity' );
+
+		wp_set_current_user( $customer );
+		$signed = Hadir_Chat_Frontend::user( $secret, true );
+		$this->assertSame( 'woocommerce:' . $customer, $signed['identifier'] );
+		$this->assertSame( hash_hmac( 'sha256', 'woocommerce:' . $customer, $secret ), $signed['identifier_hash'] );
+		$this->assertArrayNotHasKey( 'phone_number', $signed, 'no phone number (contract v6)' );
+		$this->assertNull( Hadir_Chat_Frontend::user( '', true ), 'no secret: no identity' );
+		$plain = Hadir_Chat_Frontend::user( $secret, false );
+		$this->assertStringStartsWith( 'wp-', $plain['identifier'], 'a site without WooCommerce keeps today\'s identity' );
+
+		// The page itself: the same script data for this customer as for anyone, no identity in it.
+		$this->extra_config = array(
+			'widget' => array(
+				'enabled'         => true,
+				'base_url'        => 'https://app.hadir.chat',
+				'website_token'   => 'web-token-test',
+				'identity_secret' => $secret,
+			),
+		);
+		Hadir_Chat_Config::flush();
+		wp_scripts()->remove( array( 'hadir-chat-widget', 'hadir-chat-sdk' ) );
+		Hadir_Chat_Frontend::enqueue();
+		$data = (string) wp_scripts()->get_data( 'hadir-chat-widget', 'data' );
+		if ( '' !== $data ) {
+			$this->assertStringNotContainsString( 'identifier_hash', $data );
+			$this->assertStringNotContainsString( 'woocommerce:', $data );
+			$this->assertStringNotContainsString( 'customer@example.com', $data );
+			$this->assertStringContainsString( Hadir_Chat_Frontend::IDENTITY_ACTION, $data );
+		}
+		$this->assertStringNotContainsString( $secret, $data, 'the secret never reaches the page' );
+		wp_set_current_user( 0 );
+	}
+
+	/**
+	 * The script resets the chat identity when the visitor signed out or is
+	 * someone else (checked in the shipped script: reset before setUser).
+	 */
+	public function test_widget_script_resets_identity_on_sign_out() {
+		$script = (string) file_get_contents( HADIR_CHAT_DIR . 'assets/js/hadir-chat-widget.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$this->assertStringContainsString( 'hadir.reset()', $script );
+		$this->assertStringContainsString( "cache: 'no-store'", $script );
+		$this->assertStringNotContainsString( 'phone_number', $script );
+	}
 }

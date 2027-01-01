@@ -34,8 +34,14 @@ final class Hadir_Chat_Frontend {
 	 *
 	 * @return void
 	 */
+	const IDENTITY_ACTION = 'hadir_chat_identity';
+
 	public static function init() {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
+		// Who the visitor is, asked by the chat script after the page loads: never in the page itself, so a page
+		// cache can never serve one customer's identity to another (owner, 2027-01-02; contract v6).
+		add_action( 'wp_ajax_' . self::IDENTITY_ACTION, array( __CLASS__, 'identity' ) );
+		add_action( 'wp_ajax_nopriv_' . self::IDENTITY_ACTION, array( __CLASS__, 'identity' ) );
 	}
 
 	/**
@@ -132,32 +138,59 @@ final class Hadir_Chat_Frontend {
 				'baseUrl'      => $base_url,
 				'locale'       => $language,
 				'showOnMobile' => ! isset( $widget['show_on_mobile'] ) || false !== $widget['show_on_mobile'],
-				'user'         => self::user( isset( $widget['identity_secret'] ) ? (string) $widget['identity_secret'] : '' ),
+				// The same for every visitor (cache-safe): the identity comes from this URL, per request.
+				'identityUrl'  => add_query_arg( 'action', self::IDENTITY_ACTION, admin_url( 'admin-ajax.php' ) ),
 				'context'      => self::context(),
 			)
 		);
 	}
 
 	/**
-	 * A logged-in user, signed with the channel's identity secret here on the
-	 * server. Nothing for a visitor, or without a secret.
+	 * The signed-in visitor, signed with the channel's identity secret here on
+	 * the server (contract v6): a WooCommerce site's customer as
+	 * "woocommerce:<user id>", so «حاضر AI» answers about their own orders
+	 * without the one-time code; any other site's user as before, which signs
+	 * the session but proves no store customer. Nothing for a visitor, or
+	 * without a secret. The secret itself never leaves the server. Email and
+	 * name are for the team only (not signed); no phone number.
 	 *
-	 * @param string $secret The website channel's identity secret.
+	 * @param string    $secret The website channel's identity secret.
+	 * @param bool|null $store  A WooCommerce store (null: whether WooCommerce is active).
 	 * @return array|null
 	 */
-	public static function user( $secret ) {
+	public static function user( $secret, $store = null ) {
 		if ( ! is_user_logged_in() || '' === $secret ) {
 			return null;
 		}
 		$user       = wp_get_current_user();
-		$identifier = 'wp-' . wp_parse_url( home_url(), PHP_URL_HOST ) . '-' . $user->ID;
+		$store      = null === $store ? Hadir_Chat_Woocommerce::active() : (bool) $store;
+		$identifier = $store
+			? 'woocommerce:' . $user->ID
+			: 'wp-' . wp_parse_url( home_url(), PHP_URL_HOST ) . '-' . $user->ID;
 		return array(
 			'identifier'      => $identifier,
 			'identifier_hash' => hash_hmac( 'sha256', $identifier, $secret ),
 			'name'            => $user->display_name,
 			'email'           => $user->user_email,
-			'phone_number'    => (string) get_user_meta( $user->ID, Hadir_Chat_Otp::PHONE_META, true ),
 		);
+	}
+
+	/**
+	 * The admin-ajax answer the chat script reads after every page load:
+	 * {user: {...}} for a signed-in visitor, {user: null} otherwise (the
+	 * script then resets the chat identity, so the next person on the same
+	 * browser is never the last customer). Never cached.
+	 *
+	 * @return void
+	 */
+	public static function identity() {
+		nocache_headers();
+		header( 'Cache-Control: private, no-store, max-age=0' );
+		$widget = (array) Hadir_Chat_Config::feature( 'widget' );
+		$user   = Hadir_Chat_Config::on( 'widget', 'enabled' )
+			? self::user( isset( $widget['identity_secret'] ) ? (string) $widget['identity_secret'] : '' )
+			: null;
+		wp_send_json( array( 'user' => $user ) );
 	}
 
 	/**
