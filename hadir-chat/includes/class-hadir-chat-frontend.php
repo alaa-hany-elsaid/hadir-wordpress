@@ -30,12 +30,15 @@ defined( 'ABSPATH' ) || exit;
 final class Hadir_Chat_Frontend {
 
 	/**
+	 * The admin-ajax action that answers who the visitor is (contract v6).
+	 */
+	const IDENTITY_ACTION = 'hadir_chat_identity';
+
+	/**
 	 * Hooks.
 	 *
 	 * @return void
 	 */
-	const IDENTITY_ACTION = 'hadir_chat_identity';
-
 	public static function init() {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		// Who the visitor is, asked by the chat script after the page loads: never in the page itself, so a page
