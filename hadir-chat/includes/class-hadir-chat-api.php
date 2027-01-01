@@ -38,6 +38,7 @@ final class Hadir_Chat_Api {
 	const PLAN_MESSAGE   = 'hadir_chat_plan_message';
 	const PLAN_ERROR     = 'plan_unavailable';
 	const OPTION_CHANNEL = 'hadir_chat_channel_error';
+	const OPTION_COMPANY = 'hadir_chat_company_digest';
 
 	/**
 	 * Why the chat window did not go on at «سماح», as Hadir names it (the
@@ -282,6 +283,72 @@ final class Hadir_Chat_Api {
 			false,
 			$blocking
 		);
+		self::push_company();
+	}
+
+	/**
+	 * What Hadir AI knows of the business by itself (the Hadir AI one-action setup): the site title, WooCommerce's
+	 * store address and sender email when WooCommerce runs, and the site's time zone. Phone and opening hours have no
+	 * place in WordPress itself: a plugin that keeps them adds them with the `hadir_chat_company_facts` filter
+	 * (`hours` as [{day_of_week: 0-6, 0 = Sunday, open: "09:00", close: "17:00"}], a missing day closed).
+	 *
+	 * @return array
+	 */
+	public static function company_facts() {
+		$facts = array(
+			'name'      => wp_strip_all_tags( html_entity_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' ) ),
+			'address'   => '',
+			'phone'     => '',
+			'email'     => '',
+			'hours'     => array(),
+			'time_zone' => function_exists( 'wp_timezone_string' ) ? wp_timezone_string() : 'UTC',
+		);
+		if ( Hadir_Chat_WooCommerce::active() ) {
+			$parts            = array(
+				get_option( 'woocommerce_store_address', '' ),
+				get_option( 'woocommerce_store_address_2', '' ),
+				get_option( 'woocommerce_store_city', '' ),
+				get_option( 'woocommerce_store_postcode', '' ),
+				get_option( 'woocommerce_default_country', '' ),
+			);
+			$facts['address'] = implode( ', ', array_filter( array_map( 'strval', $parts ) ) );
+			$facts['email']   = sanitize_email( (string) get_option( 'woocommerce_email_from_address', '' ) );
+		}
+		$facts = (array) apply_filters( 'hadir_chat_company_facts', $facts );
+		$hours = array();
+		foreach ( isset( $facts['hours'] ) ? (array) $facts['hours'] : array() as $row ) {
+			if ( is_array( $row ) && isset( $row['day_of_week'], $row['open'], $row['close'] ) && preg_match( '/\A\d{2}:\d{2}\z/', $row['open'] . '' ) && preg_match( '/\A\d{2}:\d{2}\z/', $row['close'] . '' ) ) {
+				$hours[] = array(
+					'day_of_week' => absint( $row['day_of_week'] ) % 7,
+					'open'        => $row['open'],
+					'close'       => $row['close'],
+				);
+			}
+		}
+		$facts['hours'] = $hours;
+		return $facts;
+	}
+
+	/**
+	 * Sends the company facts when they changed since the last time Hadir took them.
+	 *
+	 * @return bool Whether Hadir took new facts now.
+	 */
+	public static function push_company() {
+		if ( ! self::connected() ) {
+			return false;
+		}
+		$facts  = self::company_facts();
+		$digest = hash( 'sha256', (string) wp_json_encode( $facts ) );
+		if ( get_option( self::OPTION_COMPANY, '' ) === $digest ) {
+			return false;
+		}
+		$body = self::json( self::request( 'PUT', '/api/wordpress/v1/company', $facts ) );
+		if ( is_wp_error( $body ) ) {
+			return false; // Hadir not ready yet (404) or unreachable: the next run tries again.
+		}
+		update_option( self::OPTION_COMPANY, $digest, false );
+		return true;
 	}
 
 	/**
@@ -403,6 +470,7 @@ final class Hadir_Chat_Api {
 		delete_option( self::OPTION_ACCOUNT );
 		delete_option( self::OPTION_PLAN );
 		delete_option( self::OPTION_CHANNEL );
+		delete_option( self::OPTION_COMPANY );
 		Hadir_Chat_Config::flush();
 	}
 

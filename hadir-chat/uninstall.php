@@ -46,7 +46,7 @@ if ( class_exists( 'WC_Data_Store' ) && function_exists( 'wc_get_webhook' ) ) {
 	}
 }
 
-foreach ( array( 'hadir_chat_site_token', 'hadir_chat_account', 'hadir_chat_version', 'hadir_chat_knowledge_sync', 'hadir_chat_plan_unavailable' ) as $hadir_chat_option ) {
+foreach ( array( 'hadir_chat_site_token', 'hadir_chat_account', 'hadir_chat_version', 'hadir_chat_knowledge_sync', 'hadir_chat_plan_unavailable', 'hadir_chat_channel_error', 'hadir_chat_company_digest', 'hadir_chat_basics_dismissed' ) as $hadir_chat_option ) {
 	delete_option( $hadir_chat_option );
 }
 delete_transient( 'hadir_chat_config' );
