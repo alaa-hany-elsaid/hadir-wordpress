@@ -546,4 +546,13 @@ class Test_Hadir_Chat extends WP_UnitTestCase {
 		Hadir_Chat_Api::forget();
 		$this->assertFalse( get_option( Hadir_Chat_Knowledge::STATE ), 'disconnected: a new connection syncs again' );
 	}
+
+	/**
+	 * The page title reaches Hadir as plain text: WordPress's «&#8211;» and
+	 * «&amp;» are characters again, never escaped twice (S4, 2027-01-02).
+	 */
+	public function test_page_title_is_plain_text() {
+		$this->assertSame( 'متجر – عطور & بخور', Hadir_Chat_Frontend::plain( 'متجر &#8211; <b>عطور</b> &amp; بخور' ) );
+		$this->assertSame( '', Hadir_Chat_Frontend::plain( null ) );
+	}
 }

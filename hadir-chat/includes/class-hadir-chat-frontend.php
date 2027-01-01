@@ -169,16 +169,28 @@ final class Hadir_Chat_Frontend {
 	 */
 	public static function context() {
 		$context = array(
-			'page_title' => wp_strip_all_tags( wp_get_document_title() ),
+			'page_title' => self::plain( wp_get_document_title() ),
 		);
 		if ( function_exists( 'is_product' ) && is_product() ) {
 			$product = wc_get_product( get_queried_object_id() );
 			if ( $product instanceof WC_Product ) {
 				$context['product_id']   = (string) $product->get_id();
-				$context['product_name'] = $product->get_name();
+				$context['product_name'] = self::plain( $product->get_name() );
 				$context['product_url']  = get_permalink( $product->get_id() );
 			}
 		}
 		return $context;
+	}
+
+	/**
+	 * Plain text for the conversation: no tags, and the entities WordPress
+	 * puts in titles («&#8211;», «&amp;») turned back into their characters,
+	 * so Hadir never shows them escaped twice.
+	 *
+	 * @param string $text A title.
+	 * @return string
+	 */
+	public static function plain( $text ) {
+		return trim( html_entity_decode( wp_strip_all_tags( (string) $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 	}
 }
