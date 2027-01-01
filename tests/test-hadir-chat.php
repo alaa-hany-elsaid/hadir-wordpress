@@ -511,4 +511,39 @@ class Test_Hadir_Chat extends WP_UnitTestCase {
 		$this->assertFalse( Hadir_Chat_Api::push_company(), 'Hadir answers 404 (not live yet): nothing marked sent' );
 		$this->assertSame( '', get_option( Hadir_Chat_Api::OPTION_COMPANY, '' ) );
 	}
+
+	/**
+	 * Learning switched off in Hadir (which forgets every page), then on again:
+	 * every page is sent again; a new connection too (S4, 2027-01-01).
+	 */
+	public function test_full_sync_runs_again_after_off_or_disconnect() {
+		$this->extra_config = array(
+			'knowledge' => array(
+				'enabled'    => true,
+				'post_types' => array( 'page' ),
+			),
+		);
+		Hadir_Chat_Config::flush();
+		Hadir_Chat_Knowledge::maybe_full_sync();
+		$this->assertNotEmpty( get_option( Hadir_Chat_Knowledge::STATE ), 'switched on: a full sync starts' );
+
+		$this->extra_config = array( 'knowledge' => array( 'enabled' => false ) );
+		Hadir_Chat_Config::flush();
+		Hadir_Chat_Knowledge::maybe_full_sync();
+		$this->assertFalse( get_option( Hadir_Chat_Knowledge::STATE ), 'switched off: the progress is forgotten' );
+		$this->assertFalse( wp_next_scheduled( Hadir_Chat_Knowledge::BATCH_HOOK ) );
+
+		$this->extra_config = array(
+			'knowledge' => array(
+				'enabled'    => true,
+				'post_types' => array( 'page' ),
+			),
+		);
+		Hadir_Chat_Config::flush();
+		Hadir_Chat_Knowledge::maybe_full_sync();
+		$this->assertNotEmpty( get_option( Hadir_Chat_Knowledge::STATE ), 'on again: every page is sent again' );
+
+		Hadir_Chat_Api::forget();
+		$this->assertFalse( get_option( Hadir_Chat_Knowledge::STATE ), 'disconnected: a new connection syncs again' );
+	}
 }

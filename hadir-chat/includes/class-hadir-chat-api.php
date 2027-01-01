@@ -471,6 +471,10 @@ final class Hadir_Chat_Api {
 		delete_option( self::OPTION_PLAN );
 		delete_option( self::OPTION_CHANNEL );
 		delete_option( self::OPTION_COMPANY );
+		// A new connection learns every page again (Hadir forgot them with the site).
+		if ( class_exists( 'Hadir_Chat_Knowledge' ) ) {
+			Hadir_Chat_Knowledge::reset();
+		}
 		Hadir_Chat_Config::flush();
 	}
 
