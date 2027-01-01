@@ -37,14 +37,22 @@ final class Hadir_Chat_Api {
 	const OPTION_PLAN    = 'hadir_chat_plan_unavailable';
 	const PLAN_MESSAGE   = 'hadir_chat_plan_message';
 	const PLAN_ERROR     = 'plan_unavailable';
+	const OPTION_CHANNEL = 'hadir_chat_channel_error';
+
+	/**
+	 * Why the chat window did not go on at «سماح», as Hadir names it (the
+	 * exchange's `channel_error`). Anything else Hadir may add shows as the
+	 * general «pick a channel in Hadir».
+	 */
+	const CHANNEL_ERRORS = array( 'limit_reached', 'not_in_plan', 'choose_channel' );
 	const TIMEOUT        = 10;
 
 	/**
 	 * Hadir's wording, when an answer carries none.
 	 */
 	const PLAN_DEFAULT = array(
-		'ar' => 'متاحة في باقات انطلاقة ونمو وأعمال',
-		'en' => 'Available on the Start, Growth and Business plans',
+		'ar' => 'متاحة في كل الباقات، ومنها المجانية. فعّل باقة لحسابك ثم اربط الموقع.',
+		'en' => 'Available on every plan, Free included. Pick a plan for your account, then connect the site.',
 	);
 
 	/**
@@ -88,8 +96,10 @@ final class Hadir_Chat_Api {
 				'headers' => array( 'Content-Type' => 'application/json' ),
 				'body'    => wp_json_encode(
 					array(
-						'code' => (string) $code,
-						'site' => home_url(),
+						'code'       => (string) $code,
+						'site'       => home_url(),
+						// A new chat channel takes the site's name and colour (Hadir's own colour without one).
+						'appearance' => self::appearance(),
 					)
 				),
 			)
@@ -107,6 +117,19 @@ final class Hadir_Chat_Api {
 			return new WP_Error( 'hadir_chat_exchange', isset( $body['error'] ) ? sanitize_key( $body['error'] ) : 'invalid_code' );
 		}
 		update_option( self::OPTION_TOKEN, sanitize_text_field( $body['site_token'] ), false );
+		$channel_error = isset( $body['channel_error'] ) ? sanitize_key( $body['channel_error'] ) : '';
+		if ( '' === $channel_error ) {
+			delete_option( self::OPTION_CHANNEL );
+		} else {
+			update_option(
+				self::OPTION_CHANNEL,
+				array(
+					'error'       => in_array( $channel_error, self::CHANNEL_ERRORS, true ) ? $channel_error : 'choose_channel',
+					'upgrade_url' => isset( $body['upgrade_url'] ) ? esc_url_raw( $body['upgrade_url'] ) : '',
+				),
+				false
+			);
+		}
 		update_option(
 			self::OPTION_ACCOUNT,
 			array(
@@ -117,6 +140,87 @@ final class Hadir_Chat_Api {
 			false
 		);
 		return true;
+	}
+
+	/**
+	 * What a new chat channel starts with: the site's title and its brand
+	 * colour when the theme declares one.
+	 *
+	 * @return array{name: string, color: string}
+	 */
+	public static function appearance() {
+		return array(
+			'name'  => wp_strip_all_tags( html_entity_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' ) ),
+			'color' => self::theme_color(),
+		);
+	}
+
+	/**
+	 * The theme's brand colour as #rrggbb, or '' when it declares none: a
+	 * block theme's palette colour named primary, accent or brand, else the
+	 * classic themes' common theme_mods.
+	 *
+	 * @return string
+	 */
+	public static function theme_color() {
+		$candidates = array();
+		if ( function_exists( 'wp_get_global_settings' ) ) {
+			$palette = wp_get_global_settings( array( 'color', 'palette', 'theme' ) );
+			foreach ( (array) $palette as $entry ) {
+				if ( is_array( $entry ) && isset( $entry['slug'], $entry['color'] ) && in_array( $entry['slug'], array( 'primary', 'accent', 'brand' ), true ) ) {
+					$candidates[] = $entry['color'];
+				}
+			}
+		}
+		foreach ( array( 'primary_color', 'accent_color', 'theme_color', 'link_color' ) as $mod ) {
+			$candidates[] = get_theme_mod( $mod, '' );
+		}
+		return self::first_hex( $candidates );
+	}
+
+	/**
+	 * The first value that is a six-digit hex colour, lower-case, or ''.
+	 *
+	 * @param array $values Candidate values.
+	 * @return string
+	 */
+	public static function first_hex( $values ) {
+		foreach ( (array) $values as $value ) {
+			$value = is_string( $value ) ? trim( $value ) : '';
+			if ( 1 === preg_match( '/\A#[0-9a-fA-F]{6}\z/', $value ) ) {
+				return strtolower( $value );
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Why the chat window is not on after connecting (see CHANNEL_ERRORS),
+	 * with Hadir's upgrade page when the plan is the reason.
+	 *
+	 * @return array{error: string, upgrade_url: string}
+	 */
+	public static function channel_error() {
+		$saved = get_option( self::OPTION_CHANNEL, array() );
+		$saved = is_array( $saved ) ? $saved : array();
+		return array(
+			'error'       => isset( $saved['error'] ) ? (string) $saved['error'] : '',
+			'upgrade_url' => isset( $saved['upgrade_url'] ) ? (string) $saved['upgrade_url'] : '',
+		);
+	}
+
+	/**
+	 * «فعّل الأساسيات»: the store's order messages and COD confirmation on,
+	 * with the plan's channels.
+	 *
+	 * @return true|WP_Error
+	 */
+	public static function store_basics() {
+		$body = self::json( self::request( 'POST', '/api/wordpress/v1/woocommerce/basics', array() ) );
+		if ( is_wp_error( $body ) ) {
+			return $body;
+		}
+		return empty( $body['ok'] ) ? new WP_Error( 'hadir_chat_basics', isset( $body['error'] ) ? sanitize_key( $body['error'] ) : 'failed' ) : true;
 	}
 
 	/**
@@ -292,6 +396,7 @@ final class Hadir_Chat_Api {
 		delete_option( self::OPTION_TOKEN );
 		delete_option( self::OPTION_ACCOUNT );
 		delete_option( self::OPTION_PLAN );
+		delete_option( self::OPTION_CHANNEL );
 		Hadir_Chat_Config::flush();
 	}
 

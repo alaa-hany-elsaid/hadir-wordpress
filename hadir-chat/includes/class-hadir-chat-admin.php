@@ -29,6 +29,12 @@ final class Hadir_Chat_Admin {
 	const CAPABILITY = 'manage_options';
 	const STATE_KEY  = 'hadir_chat_state_';
 
+	// Set at activation: the first admin page after it opens this page (owner, 2027-01-01).
+	const ACTIVATED = 'hadir_chat_activated';
+
+	// «فعّل الأساسيات» dismissed on this site.
+	const BASICS_DISMISSED = 'hadir_chat_basics_dismissed';
+
 	/**
 	 * Hooks.
 	 *
@@ -36,7 +42,10 @@ final class Hadir_Chat_Admin {
 	 */
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_init', array( __CLASS__, 'after_activation' ), 5 );
 		add_action( 'admin_init', array( __CLASS__, 'handle_return' ) );
+		add_action( 'admin_post_hadir_chat_basics', array( __CLASS__, 'store_basics' ) );
+		add_action( 'admin_post_hadir_chat_basics_dismiss', array( __CLASS__, 'dismiss_basics' ) );
 		add_action( 'admin_post_hadir_chat_paste_code', array( __CLASS__, 'paste_code' ) );
 		add_action( 'admin_post_hadir_chat_disconnect', array( __CLASS__, 'disconnect' ) );
 		add_action( 'admin_post_hadir_chat_connect_store', array( __CLASS__, 'connect_store' ) );
@@ -94,6 +103,25 @@ final class Hadir_Chat_Admin {
 	 */
 	public static function page_url( $args = array() ) {
 		return add_query_arg( array_merge( array( 'page' => self::PAGE ), $args ), admin_url( 'admin.php' ) );
+	}
+
+	/**
+	 * Right after activation, the plugin's page opens (not on a bulk or
+	 * network activation, and only for someone who may use it).
+	 *
+	 * @return void
+	 */
+	public static function after_activation() {
+		if ( ! get_transient( self::ACTIVATED ) ) {
+			return;
+		}
+		delete_transient( self::ACTIVATED );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- WordPress's own bulk-activation flag, read only.
+		if ( wp_doing_ajax() || is_network_admin() || isset( $_GET['activate-multi'] ) || ! current_user_can( self::CAPABILITY ) ) {
+			return;
+		}
+		wp_safe_redirect( self::page_url() );
+		exit;
 	}
 
 	/**
@@ -171,7 +199,86 @@ final class Hadir_Chat_Admin {
 		}
 		Hadir_Chat_Config::flush();
 		Hadir_Chat_Api::heartbeat();
+		// The chat window goes on at «سماح»: cached pages must not hide it.
+		Hadir_Chat_Config::purge_page_cache();
+		// A WooCommerce site goes straight on to WooCommerce's own approval (owner, 2027-01-01).
+		if ( Hadir_Chat_WooCommerce::active() ) {
+			$config = Hadir_Chat_Config::get();
+			if ( empty( $config['woocommerce']['connected'] ) ) {
+				$url = Hadir_Chat_Api::woocommerce_authorize_url();
+				if ( ! is_wp_error( $url ) ) {
+					// The approval page is on this very site, so a safe redirect allows it.
+					wp_safe_redirect( $url );
+					exit;
+				}
+				self::redirect( array( 'hadir_notice' => 'store_' . sanitize_key( $url->get_error_message() ) ) );
+			}
+		}
 		self::redirect( array( 'hadir_notice' => 'connected' ) );
+	}
+
+	/**
+	 * «فعّل الأساسيات»: order messages and COD confirmation on, in one tap.
+	 *
+	 * @return void
+	 */
+	public static function store_basics() {
+		self::guard( 'hadir_chat_basics' );
+		$result = Hadir_Chat_Api::store_basics();
+		if ( is_wp_error( $result ) ) {
+			self::redirect( array( 'hadir_notice' => Hadir_Chat_Api::PLAN_ERROR === $result->get_error_message() ? Hadir_Chat_Api::PLAN_ERROR : 'basics_error' ) );
+		}
+		update_option( self::BASICS_DISMISSED, 1, false );
+		Hadir_Chat_Config::flush();
+		self::redirect( array( 'hadir_notice' => 'basics_on' ) );
+	}
+
+	/**
+	 * «لاحقاً» on the basics card.
+	 *
+	 * @return void
+	 */
+	public static function dismiss_basics() {
+		self::guard( 'hadir_chat_basics_dismiss' );
+		update_option( self::BASICS_DISMISSED, 1, false );
+		self::redirect( array() );
+	}
+
+	/**
+	 * Why the chat window is not on, with the one action that fixes it, or null.
+	 *
+	 * @param array $saved      The exchange's channel_error and upgrade_url.
+	 * @param int   $account_id The Hadir account's id.
+	 * @return array|null { text, label, url, alt: [label, url]|null }
+	 */
+	public static function channel_problem( $saved, $account_id ) {
+		$settings = Hadir_Chat_Api::base_url() . '/app/accounts/' . absint( $account_id ) . '/settings/integrations/wordpress';
+		$billing  = '' !== $saved['upgrade_url'] ? $saved['upgrade_url'] : $settings;
+		switch ( $saved['error'] ) {
+			case 'limit_reached':
+				return array(
+					'text'  => __( 'The chat window is not on yet: your Hadir plan has no room for another website channel. Upgrade your plan, or use the website channel you already have for this site.', 'hadir-chat' ),
+					'label' => __( 'Upgrade your plan', 'hadir-chat' ),
+					'url'   => $billing,
+					'alt'   => array( __( 'Use the channel you have', 'hadir-chat' ), $settings ),
+				);
+			case 'not_in_plan':
+				return array(
+					'text'  => __( 'The chat window is not on yet: your Hadir plan has no website channel. Upgrade your plan to turn it on.', 'hadir-chat' ),
+					'label' => __( 'Upgrade your plan', 'hadir-chat' ),
+					'url'   => $billing,
+					'alt'   => null,
+				);
+			case '':
+				return null;
+			default:
+				return array(
+					'text'  => __( 'The chat window is not on yet: your Hadir account has several website channels. Pick the one for this site in Hadir and the chat goes on.', 'hadir-chat' ),
+					'label' => __( 'Pick the channel in Hadir', 'hadir-chat' ),
+					'url'   => $settings,
+					'alt'   => null,
+				);
+		}
 	}
 
 	/**
@@ -252,7 +359,9 @@ final class Hadir_Chat_Admin {
 	 */
 	private static function notice( $notice ) {
 		$texts = array(
-			'connected'                         => array( 'success', __( 'Your site is connected to Hadir. Choose what it shows in your Hadir dashboard.', 'hadir-chat' ) ),
+			'connected'                         => array( 'success', __( 'Your site is connected to Hadir. The chat window is live on your site, and your team answers its chats in Hadir.', 'hadir-chat' ) ),
+			'basics_on'                         => array( 'success', __( 'Order messages and COD confirmation are on. Change them any time in Hadir, in the store\'s notifications.', 'hadir-chat' ) ),
+			'basics_error'                      => array( 'error', __( 'The basics could not be turned on. Try again, or turn them on in Hadir, in the store\'s notifications.', 'hadir-chat' ) ),
 			'disconnected'                      => array( 'success', __( 'Your site was disconnected from Hadir.', 'hadir-chat' ) ),
 			'denied'                            => array( 'warning', __( 'The connection was not approved in Hadir.', 'hadir-chat' ) ),
 			'state'                             => array( 'error', __( 'The connection expired. Press «Connect to Hadir» again.', 'hadir-chat' ) ),
@@ -308,6 +417,10 @@ final class Hadir_Chat_Admin {
 			__( 'Available from the Start plan', 'hadir-chat' )
 		);
 		$https     = 0 === strpos( home_url(), 'https://' ) && 0 === strpos( admin_url(), 'https://' );
+		if ( $connected && ! empty( $config['widget']['enabled'] ) ) {
+			delete_option( Hadir_Chat_Api::OPTION_CHANNEL );
+		}
+		$problem = $connected ? self::channel_problem( Hadir_Chat_Api::channel_error(), isset( $account['account_id'] ) ? $account['account_id'] : 0 ) : null;
 		?>
 		<div class="wrap hadir-chat-admin">
 			<h1><?php esc_html_e( 'Hadir Chat', 'hadir-chat' ); ?></h1>
@@ -341,6 +454,35 @@ final class Hadir_Chat_Admin {
 			<?php else : ?>
 				<?php if ( Hadir_Chat_Api::plan_locked() ) : ?>
 					<div class="notice notice-info inline hadir-chat-plan"><p><?php echo esc_html( Hadir_Chat_Api::plan_notice() ); ?></p></div>
+				<?php endif; ?>
+
+				<?php if ( $problem ) : ?>
+					<div class="notice notice-warning inline hadir-chat-channel-problem">
+						<p><?php echo esc_html( $problem['text'] ); ?></p>
+						<p>
+							<a class="button button-primary" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( $problem['url'] ); ?>"><?php echo esc_html( $problem['label'] ); ?></a>
+							<?php if ( $problem['alt'] ) : ?>
+								<a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( $problem['alt'][1] ); ?>"><?php echo esc_html( $problem['alt'][0] ); ?></a>
+							<?php endif; ?>
+						</p>
+					</div>
+				<?php endif; ?>
+
+				<?php if ( ! empty( $config['woocommerce']['connected'] ) && ! empty( $config['woocommerce']['basics_offered'] ) && ! get_option( self::BASICS_DISMISSED ) ) : ?>
+					<div class="hadir-chat-card hadir-chat-basics">
+						<h2><?php esc_html_e( 'Turn on the basics', 'hadir-chat' ); ?></h2>
+						<p><?php esc_html_e( 'Your store is connected, and nothing is sent to your customers yet. One tap turns on order messages and COD confirmation, on the channels your Hadir plan includes.', 'hadir-chat' ); ?></p>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="hadir-chat-inline">
+							<?php wp_nonce_field( 'hadir_chat_basics' ); ?>
+							<input type="hidden" name="action" value="hadir_chat_basics" />
+							<?php submit_button( __( 'Turn on the basics', 'hadir-chat' ), 'primary', 'submit', false ); ?>
+						</form>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="hadir-chat-inline">
+							<?php wp_nonce_field( 'hadir_chat_basics_dismiss' ); ?>
+							<input type="hidden" name="action" value="hadir_chat_basics_dismiss" />
+							<?php submit_button( __( 'Not now', 'hadir-chat' ), 'secondary', 'submit', false ); ?>
+						</form>
+					</div>
 				<?php endif; ?>
 
 				<div class="hadir-chat-card">
@@ -386,7 +528,7 @@ final class Hadir_Chat_Admin {
 							</li>
 						<?php endforeach; ?>
 					</ul>
-					<p><?php esc_html_e( 'Every option is chosen in your Hadir dashboard, on the WordPress page. Changes reach this site within a minute.', 'hadir-chat' ); ?></p>
+					<p><?php esc_html_e( 'The chat window works as soon as you connect. Change anything in your Hadir dashboard, on the WordPress page; changes reach this site within a minute.', 'hadir-chat' ); ?></p>
 					<?php if ( ! empty( $account['account_id'] ) ) : ?>
 						<p><a class="button button-primary" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( Hadir_Chat_Api::base_url() . '/app/accounts/' . absint( $account['account_id'] ) . '/settings/integrations/wordpress' ); ?>"><?php esc_html_e( 'Open settings in Hadir', 'hadir-chat' ); ?></a></p>
 					<?php endif; ?>

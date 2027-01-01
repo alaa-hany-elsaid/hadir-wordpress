@@ -29,10 +29,6 @@ msgstr ""
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/class-hadir-chat-admin.php:233
-msgid "Your site is connected to Hadir. Choose what it shows in your Hadir dashboard."
-msgstr ""
-
 #: includes/class-hadir-chat-admin.php:234
 msgid "Your site was disconnected from Hadir."
 msgstr ""
@@ -148,10 +144,6 @@ msgstr ""
 
 #: includes/class-hadir-chat-admin.php
 msgid "Available from the Start plan"
-msgstr ""
-
-#: includes/class-hadir-chat-admin.php:334
-msgid "Every option is chosen in your Hadir dashboard, on the WordPress page. Changes reach this site within a minute."
 msgstr ""
 
 #: includes/class-hadir-chat-admin.php:336
@@ -458,4 +450,56 @@ msgstr ""
 
 #: includes/class-hadir-chat-woocommerce.php:157
 msgid "We may remind you about your cart on WhatsApp."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php
+msgid "Not now"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php
+msgid "Order messages and COD confirmation are on. Change them any time in Hadir, in the store's notifications."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php
+msgid "Pick the channel in Hadir"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php
+msgid "The basics could not be turned on. Try again, or turn them on in Hadir, in the store's notifications."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php
+msgid "The chat window is not on yet: your Hadir account has several website channels. Pick the one for this site in Hadir and the chat goes on."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php
+msgid "The chat window is not on yet: your Hadir plan has no room for another website channel. Upgrade your plan, or use the website channel you already have for this site."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php
+msgid "The chat window is not on yet: your Hadir plan has no website channel. Upgrade your plan to turn it on."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php
+msgid "The chat window works as soon as you connect. Change anything in your Hadir dashboard, on the WordPress page; changes reach this site within a minute."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php
+msgid "Turn on the basics"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php
+msgid "Upgrade your plan"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php
+msgid "Use the channel you have"
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php
+msgid "Your site is connected to Hadir. The chat window is live on your site, and your team answers its chats in Hadir."
+msgstr ""
+
+#: includes/class-hadir-chat-admin.php
+msgid "Your store is connected, and nothing is sent to your customers yet. One tap turns on order messages and COD confirmation, on the channels your Hadir plan includes."
 msgstr ""

@@ -183,6 +183,42 @@ final class Hadir_Chat_Config {
 	}
 
 	/**
+	 * Clears the site's page cache once the chat window is to show (after
+	 * connecting), so visitors get the new pages at once. Only the common
+	 * cache plugins, each only when active; none active, nothing happens.
+	 *
+	 * @return string[] The cache plugins that were asked to clear.
+	 */
+	public static function purge_page_cache() {
+		$purged = array();
+		if ( function_exists( 'rocket_clean_domain' ) ) {
+			rocket_clean_domain();
+			$purged[] = 'wp-rocket';
+		}
+		if ( defined( 'LSCWP_V' ) || has_action( 'litespeed_purge_all' ) ) {
+			do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's own purge hook.
+			$purged[] = 'litespeed-cache';
+		}
+		if ( function_exists( 'w3tc_flush_all' ) ) {
+			w3tc_flush_all();
+			$purged[] = 'w3-total-cache';
+		}
+		if ( function_exists( 'wp_cache_clear_cache' ) ) {
+			wp_cache_clear_cache();
+			$purged[] = 'wp-super-cache';
+		}
+		if ( function_exists( 'sg_cachepress_purge_cache' ) ) {
+			sg_cachepress_purge_cache();
+			$purged[] = 'siteground';
+		}
+		if ( class_exists( 'autoptimizeCache' ) && method_exists( 'autoptimizeCache', 'clearall' ) ) {
+			autoptimizeCache::clearall();
+			$purged[] = 'autoptimize';
+		}
+		return $purged;
+	}
+
+	/**
 	 * Registers POST /wp-json/hadir-chat/v1/ping.
 	 *
 	 * @return void

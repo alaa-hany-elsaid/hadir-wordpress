@@ -34,10 +34,6 @@ msgstr "الإعدادات"
 msgid "You are not allowed to do this."
 msgstr "لا تملك صلاحية تنفيذ هذا الإجراء."
 
-#: includes/class-hadir-chat-admin.php:233
-msgid "Your site is connected to Hadir. Choose what it shows in your Hadir dashboard."
-msgstr "رُبط موقعك بحاضر. اختر ما يعرضه من لوحة تحكم حاضر."
-
 #: includes/class-hadir-chat-admin.php:234
 msgid "Your site was disconnected from Hadir."
 msgstr "فُصل موقعك عن حاضر."
@@ -154,10 +150,6 @@ msgstr "متوقف"
 #: includes/class-hadir-chat-admin.php
 msgid "Available from the Start plan"
 msgstr "متاح من باقة انطلاقة"
-
-#: includes/class-hadir-chat-admin.php:334
-msgid "Every option is chosen in your Hadir dashboard, on the WordPress page. Changes reach this site within a minute."
-msgstr "تختار كل الخيارات من لوحة تحكم حاضر في صفحة WordPress. تصل التغييرات إلى هذا الموقع خلال دقيقة."
 
 #: includes/class-hadir-chat-admin.php:336
 msgid "Open settings in Hadir"
@@ -464,3 +456,55 @@ msgstr "يبقى تسجيل الدخول المعتاد في WordPress متاح�
 #: includes/class-hadir-chat-woocommerce.php:157
 msgid "We may remind you about your cart on WhatsApp."
 msgstr "قد نذكّرك بسلتك على واتساب."
+
+#: includes/class-hadir-chat-admin.php
+msgid "Not now"
+msgstr "لاحقاً"
+
+#: includes/class-hadir-chat-admin.php
+msgid "Order messages and COD confirmation are on. Change them any time in Hadir, in the store's notifications."
+msgstr "رسائل الطلبات وتأكيد الدفع عند الاستلام تعمل الآن. عدّلها متى شئت في حاضر، من إشعارات المتجر."
+
+#: includes/class-hadir-chat-admin.php
+msgid "Pick the channel in Hadir"
+msgstr "اختر القناة في حاضر"
+
+#: includes/class-hadir-chat-admin.php
+msgid "The basics could not be turned on. Try again, or turn them on in Hadir, in the store's notifications."
+msgstr "تعذّر تشغيل الأساسيات. حاول مرة أخرى، أو شغّلها في حاضر من إشعارات المتجر."
+
+#: includes/class-hadir-chat-admin.php
+msgid "The chat window is not on yet: your Hadir account has several website channels. Pick the one for this site in Hadir and the chat goes on."
+msgstr "نافذة المحادثة لم تعمل بعد: في حسابك على حاضر أكثر من قناة موقع. اختر قناة هذا الموقع في حاضر وتعمل المحادثة مباشرة."
+
+#: includes/class-hadir-chat-admin.php
+msgid "The chat window is not on yet: your Hadir plan has no room for another website channel. Upgrade your plan, or use the website channel you already have for this site."
+msgstr "نافذة المحادثة لم تعمل بعد: باقتك في حاضر لا تتسع لقناة موقع أخرى. رقِّ باقتك، أو استخدم قناة الموقع الموجودة عندك لهذا الموقع."
+
+#: includes/class-hadir-chat-admin.php
+msgid "The chat window is not on yet: your Hadir plan has no website channel. Upgrade your plan to turn it on."
+msgstr "نافذة المحادثة لم تعمل بعد: باقتك في حاضر لا تشمل قناة الموقع. رقِّ باقتك لتشغيلها."
+
+#: includes/class-hadir-chat-admin.php
+msgid "The chat window works as soon as you connect. Change anything in your Hadir dashboard, on the WordPress page; changes reach this site within a minute."
+msgstr "نافذة المحادثة تعمل بمجرد الربط. وعدّل ما تريد من لوحة حاضر، في صفحة WordPress، وتصل التغييرات إلى هذا الموقع خلال دقيقة."
+
+#: includes/class-hadir-chat-admin.php
+msgid "Turn on the basics"
+msgstr "فعّل الأساسيات"
+
+#: includes/class-hadir-chat-admin.php
+msgid "Upgrade your plan"
+msgstr "رقِّ باقتك"
+
+#: includes/class-hadir-chat-admin.php
+msgid "Use the channel you have"
+msgstr "استخدم القناة الموجودة"
+
+#: includes/class-hadir-chat-admin.php
+msgid "Your site is connected to Hadir. The chat window is live on your site, and your team answers its chats in Hadir."
+msgstr "رُبط موقعك بحاضر. نافذة المحادثة تعمل الآن على موقعك، ويرد فريقك على محادثاتها من حاضر."
+
+#: includes/class-hadir-chat-admin.php
+msgid "Your store is connected, and nothing is sent to your customers yet. One tap turns on order messages and COD confirmation, on the channels your Hadir plan includes."
+msgstr "رُبط متجرك، ولا يُرسل شيء لعملائك بعد. ضغطة واحدة تشغّل رسائل الطلبات وتأكيد الدفع عند الاستلام، على القنوات التي تشملها باقتك في حاضر."
