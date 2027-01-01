@@ -221,7 +221,12 @@ final class Hadir_Chat_Knowledge {
 	 * @return void
 	 */
 	public static function maybe_full_sync() {
-		if ( ! Hadir_Chat_Api::connected() || ! Hadir_Chat_Config::on( 'knowledge', 'enabled' ) ) {
+		if ( ! Hadir_Chat_Api::connected() ) {
+			return;
+		}
+		if ( ! Hadir_Chat_Config::on( 'knowledge', 'enabled' ) ) {
+			// Switched off, Hadir forgets every learned page: the next switch-on must send them all again.
+			self::reset();
 			return;
 		}
 		$types   = (array) Hadir_Chat_Config::feature( 'knowledge', 'post_types' );
@@ -241,6 +246,19 @@ final class Hadir_Chat_Knowledge {
 		if ( ! wp_next_scheduled( self::BATCH_HOOK ) ) {
 			wp_schedule_event( time() + 30, 'hadir_chat_fifteen_minutes', self::BATCH_HOOK );
 		}
+	}
+
+	/**
+	 * Forgets the full sync's progress and stops its schedule, so the next
+	 * switch-on (or a new connection) sends every page again.
+	 *
+	 * @return void
+	 */
+	public static function reset() {
+		if ( false !== get_option( self::STATE, false ) ) {
+			delete_option( self::STATE );
+		}
+		wp_clear_scheduled_hook( self::BATCH_HOOK );
 	}
 
 	/**
