@@ -482,4 +482,33 @@ class Test_Hadir_Chat extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'المجانية', Hadir_Chat_Api::PLAN_DEFAULT['ar'] );
 		$this->assertStringContainsString( 'Free', Hadir_Chat_Api::PLAN_DEFAULT['en'] );
 	}
+	/**
+	 * Company facts: the site title, the time zone, a plugin's hours through the filter; sent once per change.
+	 */
+	public function test_company_facts_once_per_change() {
+		update_option( 'blogname', 'متجر الريحان' );
+		$hours = function ( $facts ) {
+			$facts['hours'] = array(
+				array(
+					'day_of_week' => 0,
+					'open'        => '09:00',
+					'close'       => '17:00',
+				),
+				array( 'day_of_week' => 1 ),
+			);
+			$facts['phone'] = '+966500000000';
+			return $facts;
+		};
+		add_filter( 'hadir_chat_company_facts', $hours );
+		$facts = Hadir_Chat_Api::company_facts();
+		$this->assertSame( 'متجر الريحان', $facts['name'] );
+		$this->assertSame( '+966500000000', $facts['phone'] );
+		$this->assertCount( 1, $facts['hours'] );
+		$this->assertNotEmpty( $facts['time_zone'] );
+		remove_filter( 'hadir_chat_company_facts', $hours );
+
+		delete_option( Hadir_Chat_Api::OPTION_COMPANY );
+		$this->assertFalse( Hadir_Chat_Api::push_company(), 'Hadir answers 404 (not live yet): nothing marked sent' );
+		$this->assertSame( '', get_option( Hadir_Chat_Api::OPTION_COMPANY, '' ) );
+	}
 }
