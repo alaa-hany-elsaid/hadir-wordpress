@@ -165,10 +165,16 @@ final class Hadir_Chat_Api {
 	public static function theme_color() {
 		$candidates = array();
 		if ( function_exists( 'wp_get_global_settings' ) ) {
-			$palette = wp_get_global_settings( array( 'color', 'palette', 'theme' ) );
-			foreach ( (array) $palette as $entry ) {
-				if ( is_array( $entry ) && isset( $entry['slug'], $entry['color'] ) && in_array( $entry['slug'], array( 'primary', 'accent', 'brand' ), true ) ) {
-					$candidates[] = $entry['color'];
+			// The palette's brand colour by its usual names, in this order (Twenty Twenty-Five calls it accent-1).
+			$by_slug = array();
+			foreach ( (array) wp_get_global_settings( array( 'color', 'palette', 'theme' ) ) as $entry ) {
+				if ( is_array( $entry ) && isset( $entry['slug'], $entry['color'] ) ) {
+					$by_slug[ $entry['slug'] ] = $entry['color'];
+				}
+			}
+			foreach ( array( 'primary', 'brand', 'accent', 'accent-1' ) as $slug ) {
+				if ( isset( $by_slug[ $slug ] ) ) {
+					$candidates[] = $by_slug[ $slug ];
 				}
 			}
 		}
