@@ -36,6 +36,13 @@ class Test_Hadir_Chat extends WP_UnitTestCase {
 	private $requests = array();
 
 	/**
+	 * Extra keys in the exchange's answer (e.g. `channel_error`).
+	 *
+	 * @var array
+	 */
+	private $exchange_extra = array();
+
+	/**
 	 * A connected site, and no real HTTP.
 	 */
 	public function set_up() {
@@ -73,6 +80,27 @@ class Test_Hadir_Chat extends WP_UnitTestCase {
 				'response' => array(
 					'code'    => 403,
 					'message' => 'Forbidden',
+				),
+			);
+		}
+		if ( false !== strpos( $url, '/api/wordpress/v1/exchange' ) ) {
+			return array(
+				'headers'  => array(),
+				'body'     => wp_json_encode(
+					array_merge(
+						array(
+							'ok'           => true,
+							'site_token'   => self::TOKEN,
+							'account_name' => 'متجر',
+							'account_id'   => 3,
+							'site_id'      => 9,
+						),
+						$this->exchange_extra
+					)
+				),
+				'response' => array(
+					'code'    => 200,
+					'message' => 'OK',
 				),
 			);
 		}
@@ -388,5 +416,70 @@ class Test_Hadir_Chat extends WP_UnitTestCase {
 			}
 		}
 		return null;
+	}
+	/**
+	 * The exchange sends the site's title and colour for a new chat channel,
+	 * and keeps Hadir's reason when the chat could not go on (never silent).
+	 */
+	public function test_exchange_sends_appearance_and_keeps_the_channel_problem() {
+		update_option( 'blogname', 'متجر &amp; الريحان' );
+		$this->exchange_extra = array(
+			'channel_error' => 'limit_reached',
+			'upgrade_url'   => 'https://hadir.chat/app/billing',
+		);
+		$this->assertTrue( Hadir_Chat_Api::exchange( 'a-code' ) );
+		$sent = json_decode( $this->requests[ count( $this->requests ) - 1 ][1]['body'], true );
+		$this->assertSame( 'متجر & الريحان', $sent['appearance']['name'] );
+		$this->assertArrayHasKey( 'color', $sent['appearance'] );
+
+		$saved = Hadir_Chat_Api::channel_error();
+		$this->assertSame( 'limit_reached', $saved['error'] );
+		$problem = Hadir_Chat_Admin::channel_problem( $saved, 3 );
+		$this->assertSame( 'https://hadir.chat/app/billing', $problem['url'] );
+		$this->assertStringContainsString( '/app/accounts/3/settings/integrations/wordpress', $problem['alt'][1] );
+
+		$this->exchange_extra = array( 'channel_error' => 'something_new' );
+		Hadir_Chat_Api::exchange( 'another-code' );
+		$this->assertSame( 'choose_channel', Hadir_Chat_Api::channel_error()['error'] );
+
+		$this->exchange_extra = array();
+		Hadir_Chat_Api::exchange( 'a-third-code' );
+		$this->assertSame( '', Hadir_Chat_Api::channel_error()['error'] );
+		$this->assertNull( Hadir_Chat_Admin::channel_problem( Hadir_Chat_Api::channel_error(), 3 ) );
+	}
+
+	/**
+	 * The theme's colour only as #rrggbb.
+	 */
+	public function test_theme_colour_is_a_hex_or_nothing() {
+		$this->assertSame( '#1a2b3c', Hadir_Chat_Api::first_hex( array( '', 'red', 'var(--x)', '#1A2B3C', '#ffffff' ) ) );
+		$this->assertSame( '', Hadir_Chat_Api::first_hex( array( 'red', '#fff', null ) ) );
+		set_theme_mod( 'primary_color', '#087D77' );
+		$this->assertSame( '#087d77', Hadir_Chat_Api::theme_color() );
+		remove_theme_mod( 'primary_color' );
+	}
+
+	/**
+	 * Activation marks the next admin page to open the plugin's page.
+	 */
+	public function test_activation_opens_the_page_next() {
+		delete_transient( Hadir_Chat_Admin::ACTIVATED );
+		Hadir_Chat_Plugin::activate();
+		$this->assertSame( 1, (int) get_transient( Hadir_Chat_Admin::ACTIVATED ) );
+	}
+
+	/**
+	 * No cache plugin active: nothing is purged, nothing fails.
+	 */
+	public function test_no_cache_plugin_nothing_purged() {
+		$this->assertSame( array(), Hadir_Chat_Config::purge_page_cache() );
+	}
+
+	/**
+	 * Every plan is named in the plan sentence, Free included.
+	 */
+	public function test_plan_sentence_names_free() {
+		$this->assertStringContainsString( 'المجانية', Hadir_Chat_Api::PLAN_DEFAULT['ar'] );
+		$this->assertStringContainsString( 'Free', Hadir_Chat_Api::PLAN_DEFAULT['en'] );
 	}
 }

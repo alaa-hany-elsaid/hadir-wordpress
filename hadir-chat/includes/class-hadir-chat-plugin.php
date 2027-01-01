@@ -87,6 +87,8 @@ final class Hadir_Chat_Plugin {
 	 * @return void
 	 */
 	public static function activate() {
+		// The first admin page after activation opens the plugin's page (Hadir_Chat_Admin::after_activation).
+		set_transient( Hadir_Chat_Admin::ACTIVATED, 1, 60 );
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CRON_HOOK );
 		}

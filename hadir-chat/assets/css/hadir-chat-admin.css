@@ -42,3 +42,9 @@
 	opacity: 0.75;
 	cursor: default;
 }
+
+/* «فعّل الأساسيات»: its two buttons side by side. */
+.hadir-chat-admin .hadir-chat-inline {
+	display: inline-block;
+	margin-inline-end: 8px;
+}
