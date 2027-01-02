@@ -151,7 +151,7 @@ final class Hadir_Chat_Frontend {
 	/**
 	 * The signed-in visitor, signed with the channel's identity secret here on
 	 * the server (contract v6): a WooCommerce site's customer as
-	 * "woocommerce:<user id>", so «حاضر AI» answers about their own orders
+	 * "woocommerce:<site>:<user id>" (v6.8), so «حاضر AI» answers about their own orders
 	 * without the one-time code; any other site's user as before, which signs
 	 * the session but proves no store customer. Nothing for a visitor, or
 	 * without a secret. The secret itself never leaves the server. Email and
@@ -168,7 +168,7 @@ final class Hadir_Chat_Frontend {
 		$user       = wp_get_current_user();
 		$store      = null === $store ? Hadir_Chat_Woocommerce::active() : (bool) $store;
 		$identifier = $store
-			? 'woocommerce:' . $user->ID
+			? self::store_identifier( $user->ID )
 			: 'wp-' . wp_parse_url( home_url(), PHP_URL_HOST ) . '-' . $user->ID;
 		return array(
 			'identifier'      => $identifier,
@@ -176,6 +176,20 @@ final class Hadir_Chat_Frontend {
 			'name'            => $user->display_name,
 			'email'           => $user->user_email,
 		);
+	}
+
+	/**
+	 * Contract v6.8: woocommerce:<site>:<customer id>, each part percent-encoded
+	 * on its own (RFC 3986, rawurlencode). The site is this site's host,
+	 * lower-case, with no scheme, port or path, so two stores never share a
+	 * customer even when their customer numbers are the same.
+	 *
+	 * @param int $user_id The WordPress / WooCommerce customer id.
+	 * @return string
+	 */
+	public static function store_identifier( $user_id ) {
+		$host = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		return 'woocommerce:' . rawurlencode( $host ) . ':' . rawurlencode( (string) (int) $user_id );
 	}
 
 	/**
