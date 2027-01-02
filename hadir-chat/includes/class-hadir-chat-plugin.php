@@ -52,6 +52,8 @@ final class Hadir_Chat_Plugin {
 		} else {
 			Hadir_Chat_Frontend::init();
 		}
+		// admin-ajax.php is an admin request: the chat's identity question must be answered there too.
+		Hadir_Chat_Frontend::register_identity();
 		Hadir_Chat_Launcher::init();
 		Hadir_Chat_Forms::init();
 		Hadir_Chat_Knowledge::init();

@@ -41,8 +41,18 @@ final class Hadir_Chat_Frontend {
 	 */
 	public static function init() {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
-		// Who the visitor is, asked by the chat script after the page loads: never in the page itself, so a page
-		// cache can never serve one customer's identity to another (owner, 2027-01-02; contract v6).
+	}
+
+	/**
+	 * Who the visitor is, asked by the chat script after the page loads:
+	 * never in the page itself, so a page cache can never serve one
+	 * customer's identity to another (owner, 2027-01-02; contract v6).
+	 * Registered on every request, not only front-end ones: the question
+	 * comes through admin-ajax.php, where is_admin() is true.
+	 *
+	 * @return void
+	 */
+	public static function register_identity() {
 		add_action( 'wp_ajax_' . self::IDENTITY_ACTION, array( __CLASS__, 'identity' ) );
 		add_action( 'wp_ajax_nopriv_' . self::IDENTITY_ACTION, array( __CLASS__, 'identity' ) );
 	}

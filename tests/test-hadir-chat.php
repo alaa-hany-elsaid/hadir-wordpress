@@ -633,4 +633,24 @@ class Test_Hadir_Chat extends WP_UnitTestCase {
 		$this->assertNotSame( hash_hmac( 'sha256', $one, 's' ), hash_hmac( 'sha256', $two, 's' ) );
 		$this->assertSame( 'a%3Ab', rawurlencode( 'a:b' ), 'a part can never add a separator' );
 	}
+
+	/**
+	 * S4, 2027-01-02: the identity question comes through admin-ajax.php,
+	 * where is_admin() is true, so its handlers must be registered on an
+	 * admin request too (they were only registered on front-end pages, and
+	 * a signed-in shopper was never recognised).
+	 */
+	public function test_identity_is_answered_on_an_admin_ajax_request() {
+		remove_all_actions( 'wp_ajax_' . Hadir_Chat_Frontend::IDENTITY_ACTION );
+		remove_all_actions( 'wp_ajax_nopriv_' . Hadir_Chat_Frontend::IDENTITY_ACTION );
+		set_current_screen( 'dashboard' );
+		$this->assertTrue( is_admin() );
+		$boot  = new ReflectionMethod( 'Hadir_Chat_Plugin', '__construct' );
+		$boot->setAccessible( true );
+		$plugin = ( new ReflectionClass( 'Hadir_Chat_Plugin' ) )->newInstanceWithoutConstructor();
+		$boot->invoke( $plugin );
+		$this->assertNotFalse( has_action( 'wp_ajax_' . Hadir_Chat_Frontend::IDENTITY_ACTION, array( 'Hadir_Chat_Frontend', 'identity' ) ) );
+		$this->assertNotFalse( has_action( 'wp_ajax_nopriv_' . Hadir_Chat_Frontend::IDENTITY_ACTION, array( 'Hadir_Chat_Frontend', 'identity' ) ) );
+		set_current_screen( 'front' );
+	}
 }
