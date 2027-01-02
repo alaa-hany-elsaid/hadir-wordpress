@@ -3,7 +3,7 @@
  * Plugin Name:       Hadir Chat – Live Chat, AI, WhatsApp Login & WooCommerce
  * Plugin URI:        https://hadir.chat/integrations/wordpress
  * Description:       Connects your site to the Hadir service: Hadir's chat window with links to your WhatsApp, Messenger, Telegram and Instagram, forms into conversations, Hadir AI that learns from your pages, WhatsApp login codes, and with WooCommerce your orders and carts in Hadir's conversations. Every option is chosen in your Hadir dashboard.
- * Version:           1.0.6
+ * Version:           1.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Hadir
@@ -21,7 +21,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'HADIR_CHAT_VERSION', '1.0.6' );
+define( 'HADIR_CHAT_VERSION', '1.1.0' );
 define( 'HADIR_CHAT_FILE', __FILE__ );
 define( 'HADIR_CHAT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'HADIR_CHAT_URL', plugin_dir_url( __FILE__ ) );
