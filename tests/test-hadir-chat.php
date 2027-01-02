@@ -574,8 +574,9 @@ class Test_Hadir_Chat extends WP_UnitTestCase {
 
 		wp_set_current_user( $customer );
 		$signed = Hadir_Chat_Frontend::user( $secret, true );
-		$this->assertSame( 'woocommerce:' . $customer, $signed['identifier'] );
-		$this->assertSame( hash_hmac( 'sha256', 'woocommerce:' . $customer, $secret ), $signed['identifier_hash'] );
+		$expected = 'woocommerce:' . rawurlencode( strtolower( wp_parse_url( home_url(), PHP_URL_HOST ) ) ) . ':' . $customer;
+		$this->assertSame( $expected, $signed['identifier'] );
+		$this->assertSame( hash_hmac( 'sha256', $expected, $secret ), $signed['identifier_hash'] );
 		$this->assertArrayNotHasKey( 'phone_number', $signed, 'no phone number (contract v6)' );
 		$this->assertNull( Hadir_Chat_Frontend::user( '', true ), 'no secret: no identity' );
 		$plain = Hadir_Chat_Frontend::user( $secret, false );
@@ -613,5 +614,23 @@ class Test_Hadir_Chat extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'hadir.reset()', $script );
 		$this->assertStringContainsString( "cache: 'no-store'", $script );
 		$this->assertStringNotContainsString( 'phone_number', $script );
+	}
+
+	/**
+	 * Contract v6.8: the same customer number on two stores is two customers,
+	 * and each part of the identifier is percent-encoded on its own.
+	 */
+	public function test_same_customer_number_on_two_stores_never_matches() {
+		$one   = Hadir_Chat_Frontend::store_identifier( 7 );
+		$other = function () {
+			return 'https://Second-Shop.example.com:8443/shop';
+		};
+		add_filter( 'home_url', $other );
+		$two = Hadir_Chat_Frontend::store_identifier( 7 );
+		remove_filter( 'home_url', $other );
+		$this->assertNotSame( $one, $two );
+		$this->assertSame( 'woocommerce:second-shop.example.com:7', $two, 'host only, lower-case, no port or path' );
+		$this->assertNotSame( hash_hmac( 'sha256', $one, 's' ), hash_hmac( 'sha256', $two, 's' ) );
+		$this->assertSame( 'a%3Ab', rawurlencode( 'a:b' ), 'a part can never add a separator' );
 	}
 }
