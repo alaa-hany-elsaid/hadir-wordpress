@@ -4,7 +4,7 @@ Tags: live chat, whatsapp, woocommerce, otp, arabic
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -99,6 +99,13 @@ Hadir is told the site is gone (which also disconnects its WooCommerce store in 
 7. A form submission arriving as a conversation in Hadir.
 
 == Changelog ==
+
+= 1.1.0 =
+* One-action setup: «Connect with Hadir», then «Allow», and the site's chat is live, in the site's own colour, greeting and name, in a channel your team sees. On a WooCommerce site one more «Approve», and «Turn on the basics» for order messages.
+* A signed-in WooCommerce customer is told to Hadir, signed on your server, so Hadir AI can answer about their own orders without a one-time code. The identity is asked after each page load and never written into a page, so a page cache can never show one customer's identity to another visitor; it is cleared on sign-out. The phone number is no longer sent.
+* Hadir AI learns every page again after learning is switched off and on, or after a reconnect.
+* The store's name, address, e-mail and opening hours (through the hadir_chat_company_facts filter) go to Hadir AI once per change.
+* Page titles and product names reach the conversation as plain text (no «&#8211;»).
 
 = 1.0.6 =
 * Abandoned cart works like on Salla and Zid: no consent box at checkout. Once a shopper types a phone or an email and leaves, the cart goes to Hadir for the reminder, on the classic and the block checkout. One short line under the phone field says the store may remind them on WhatsApp. Hadir keeps opt-outs, quiet hours and the daily and weekly limits.
